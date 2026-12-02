@@ -46,16 +46,42 @@ build-artifacts.sha256
 app/src/main/assets/avcrt-module.zip
 ksu-module/build/
 
-# Local RVC checkout, model weights and conversion outputs
+# Local model tooling checkouts and generated outputs. Use /artifacts/ for
+# datasets, experiments, checkpoints, previews and exported model packages.
 /rvc_convert/rvc/
-/rvc_convert/*.pth
-/rvc_convert/*.onnx
+/llvc_convert/llvc-src/
+*.onnx
+*.onnx.data
+*.onnx_data
+*.ort
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.tflite
+*.pth.tmp
+*.rvcpack
+*.meanvc2pack
+*.npz
+*.npy
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.apks
+*.aar
+*.tar.gz
+*.tgz
+*.partial
+events.out.tfevents.*
 
 # Python caches and local environments
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
 
 # Local diagnostics, experiments and regression tests; keep these in the
 # working copy, but do not publish them with the app/module sources.
