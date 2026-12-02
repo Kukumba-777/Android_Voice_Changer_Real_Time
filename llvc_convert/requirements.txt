@@ -1,0 +1,9 @@
+# Install the matching CPU torch and torchaudio wheels first; see README.md.
+auraloss==0.4.0
+librosa==1.0.1
+numpy>=1.26,<3
+onnx==1.22.0
+onnxruntime==1.24.3
+scipy>=1.14,<2
+soundfile==0.14.0
+speechbrain==1.1.2
