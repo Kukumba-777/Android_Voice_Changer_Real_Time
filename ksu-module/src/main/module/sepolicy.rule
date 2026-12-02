@@ -22,3 +22,10 @@ allow magisk audioserver process ptrace
 type avcrt_sound_file file_type
 allow { appdomain audioserver } avcrt_sound_file dir { getattr search }
 allow { appdomain audioserver } avcrt_sound_file file { getattr open read }
+
+# The app has an Android MLS category label; audioserver runs at s0. Permit sharing
+# only this transport type across those categories. DAC restricts the file to
+# the audioserver UID and the private group of the app that started the session.
+type avcrt_rvc_file { file_type mlstrustedobject }
+allow { appdomain audioserver } avcrt_rvc_file dir { getattr search }
+allow { appdomain audioserver } avcrt_rvc_file file { getattr open read write map }

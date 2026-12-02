@@ -10,6 +10,7 @@ import dev.avcrt.core.common.dispatcher.DispatcherProvider
 import dev.avcrt.core.common.result.AvcrtError
 import dev.avcrt.core.common.result.AvcrtResult
 import dev.avcrt.core.common.result.UserMessage
+import dev.avcrt.domain.converter.VoiceModelFile
 import dev.avcrt.domain.media.MediaFile
 import dev.avcrt.domain.media.MediaFolder
 import dev.avcrt.domain.media.MediaRepository
@@ -129,7 +130,7 @@ class MediaRepositoryImpl @Inject constructor(
     }
 
     private fun listFiles(folder: MediaFolder) = directory(folder).listFiles().orEmpty()
-            .filter { it.isFile && !it.isHidden && (folder != MediaFolder.MODELS || it.extension.equals("onnx", true)) }
+            .filter { it.isFile && !it.isHidden && (folder != MediaFolder.MODELS || VoiceModelFile.isModel(it.name)) }
             .map { MediaFile(it.name, it.absolutePath, it.length(), it.lastModified()) }
 
     private fun scan(folder: MediaFolder) {
@@ -174,6 +175,6 @@ class MediaRepositoryImpl @Inject constructor(
 
         fun isLibraryName(folder: MediaFolder, name: String) = name.isNotBlank() && !name.startsWith('.') &&
             name.toByteArray().size <= 240 && '/' !in name && '\\' !in name && name.none { it.isISOControl() } &&
-            (folder != MediaFolder.MODELS || name.endsWith(".onnx", ignoreCase = true))
+            (folder != MediaFolder.MODELS || VoiceModelFile.isModel(name))
     }
 }

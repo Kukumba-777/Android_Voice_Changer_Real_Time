@@ -3,10 +3,30 @@
     <string name="converter_title">AI-голос</string>
 
     <string name="converter_models_header">Модели</string>
-    <string name="converter_models_missing">Импортируйте общие модели contentvec.onnx и rmvpe.onnx в разделе «Файлы → ИИ-модели».</string>
-    <string name="converter_models_missing_short">Общие модели (contentvec.onnx, rmvpe.onnx) не найдены</string>
-    <string name="converter_no_voices">Нет голосовых моделей. Импортируйте модель net_g в формате ONNX в разделе «Файлы → ИИ-модели».</string>
-    <string name="converter_scan">Сканировать папку</string>
+    <string name="converter_engine">Движок: %1$s</string>
+    <string name="converter_llvc_rate">Частота LLVC: %1$d кГц</string>
+    <string name="converter_models_missing">Импортируйте и выберите энкодер ContentVec, совместимый с голосовой моделью RVC.</string>
+    <string name="converter_models_missing_short">Выберите энкодер ContentVec</string>
+    <string name="converter_pick_encoder">Выбрать энкодер ContentVec</string>
+    <string name="converter_pick_voice">Выбрать модель голоса</string>
+    <string name="converter_import">Импортировать модель</string>
+    <string name="converter_import_failed">Не удалось прочитать выбранный файл модели.</string>
+    <string name="converter_export">Экспортировать файл голоса</string>
+    <string name="converter_download_url">Прямая HTTPS-ссылка на модель</string>
+    <string name="converter_download_name">Имя файла модели</string>
+    <string name="converter_download">Скачать модель</string>
+    <string name="converter_download_failed">Не удалось скачать модель. Укажите прямую HTTPS-ссылку на поддерживаемый файл модели.</string>
+    <string name="converter_no_voices">Импортируйте модель голоса RVC (.onnx или .rvcpack).</string>
+    <string name="converter_no_llvc">Импортируйте потоковую модель LLVC (.llvc.onnx). Энкодер ContentVec не нужен.</string>
+    <string name="converter_no_meanvc2">Импортируйте пакет голоса MeanVC2 (.meanvc2pack), подготовленный из образца речи.</string>
+    <string name="converter_meanvc2_reference">Создать голос из WAV</string>
+    <string name="converter_meanvc2_reference_hint">Используйте 2–10 секунд чистой речи в WAV PCM16. При первом запуске загрузится около 460 МБ. Запись обрабатывается на устройстве.</string>
+    <string name="converter_meanvc2_preparing">Подготовка голоса…</string>
+    <string name="converter_meanvc2_downloading">Загрузка весов MeanVC2: %1$d%%</string>
+    <string name="converter_meanvc2_pitch_hint">Меняет высоту готового голоса без изменения темпа. В live может добавить задержку.</string>
+    <string name="converter_meanvc2_steps">Шаги синтеза: %1$d</string>
+    <string name="converter_meanvc2_steps_hint">2 — по умолчанию. 1 — меньше нагрузка в live. 3 стоит сравнить на записи: этот режим медленнее.</string>
+    <string name="converter_meanvc2_language_hint">Эти веса обучены на китайской речи. На русском возможны искажения произношения. Референс задаёт тембр; настройки высоты и шагов не меняют язык модели.</string>
 
     <string name="converter_record_header">Твой голос</string>
     <string name="converter_record">Записать</string>
@@ -14,7 +34,6 @@
     <string name="converter_play_original">Оригинал</string>
 
     <string name="converter_transpose">Транспонирование: %1$d пт</string>
-    <string name="converter_sample_rate">Частота модели (по умолчанию 40 кГц; сверься с метаданными модели)</string>
 
     <string name="converter_convert">Конвертировать</string>
     <string name="converter_converting">Конвертация…</string>
@@ -22,8 +41,14 @@
     <string name="converter_save">Сохранить WAV</string>
     <string name="converter_saved">Сохранено: %1$s</string>
 
-    <string name="converter_live_header">Realtime (тест)</string>
-    <string name="converter_live_hint">Микрофон → изменённый звук вживую. На слабом телефоне будет заикаться/отставать — это потолок железа, не баг. Используй наушники.</string>
+    <string name="converter_live_header">Системный микрофон · %1$s</string>
+    <string name="converter_live_hint">Локальная обработка совместимого микрофонного потока AudioFlinger. Запустите live и откройте диктофон или другое совместимое приложение.</string>
+    <string name="converter_live_preparing">Проверка и загрузка моделей…</string>
+    <string name="converter_live_waiting">Ожидание совместимого захвата или накопление аудио…</string>
+    <string name="converter_live_active">Идёт преобразование микрофонного потока</string>
+    <string name="converter_rvc_live_backend_hint">Для ускорения на Hexagon импортируйте .rvcpack. Приложение проверит ускоритель при запуске live.</string>
+    <string name="converter_rvc_live_cpu">Активный бэкенд: CPU</string>
+    <string name="converter_rvc_live_hexagon">Активный бэкенд: ContentVec на CPU + вокодер Hexagon INT8</string>
     <string name="converter_live">Запустить live</string>
     <string name="converter_live_stop">Стоп live</string>
 
@@ -31,5 +56,5 @@
     <string name="converter_need_recording">Сначала запиши голос</string>
     <string name="converter_permission_denied">Нет доступа к микрофону</string>
     <string name="converter_record_failed">Не удалось записать звук.</string>
-    <string name="converter_live_failed">Не удалось выполнить конвертацию в реальном времени.</string>
+    <string name="converter_runtime_unavailable">Не удалось загрузить движок преобразования голоса.</string>
 </resources>

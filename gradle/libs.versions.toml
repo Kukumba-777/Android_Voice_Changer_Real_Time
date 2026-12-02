@@ -20,8 +20,8 @@ versionName = "0.3.2"
 # KSU module identity (also written into module.prop at build time)
 moduleId = "avcrt"
 moduleName = "AVCRT Voice Changer"
-moduleVersion = "0.4.11-cellular-preview"
-moduleVersionCode = "16"
+moduleVersion = "0.4.12-cellular-preview"
+moduleVersionCode = "17"
 moduleAuthor = "AVCRT"
 moduleDescription = "Real-time voice DSP for compatible app capture via Zygisk, with a separate device-dependent cellular backend."
 
@@ -57,7 +57,7 @@ timber = "5.0.1"
 libsu = "6.0.0"
 
 # ONNX Runtime (on-device AI voice conversion — Phase A RVC)
-onnxruntime = "1.20.0"
+onnxruntime = "1.24.3"
 
 # Testing
 junit = "4.13.2"
@@ -111,7 +111,7 @@ libsu-service = { group = "com.github.topjohnwu.libsu", name = "service", versio
 libsu-io = { group = "com.github.topjohnwu.libsu", name = "io", version.ref = "libsu" }
 
 # ONNX Runtime (on-device AI voice conversion)
-onnxruntime-android = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android", version.ref = "onnxruntime" }
+onnxruntime-android-qnn = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android-qnn", version.ref = "onnxruntime" }
 
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }

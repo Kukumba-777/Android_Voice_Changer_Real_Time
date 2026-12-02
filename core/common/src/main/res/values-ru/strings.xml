@@ -8,4 +8,5 @@
     <string name="error_operation_failed">Не удалось выполнить операцию.</string>
     <string name="error_storage_failed">Не удалось сохранить изменение.</string>
     <string name="error_converter_failed">Не удалось выполнить конвертацию голоса.</string>
+    <string name="error_rvc_model">Не удалось подготовить модель RVC: %1$s</string>
 </resources>

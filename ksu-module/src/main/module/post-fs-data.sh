@@ -26,6 +26,7 @@ if [ -d "$MODDIR/zygisk" ] || [ -f "$MODDIR/bin/avcrt_inject" ]; then
 fi
 
 # The AF claim is non-persistent; only an installed hook publishes it.
+rm -f /data/avcrt_rvc/stream-v1 /data/avcrt_rvc/.pending-v1
 
 # Clear only AVCRT's dedicated mute control. Topology is deliberately not restored
 # from stale values because ownership cannot be proven across a daemon crash.

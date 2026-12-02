@@ -1,0 +1,15 @@
+<resources>
+    <string name="rvc_live_title">System voice conversion</string>
+    <string name="rvc_live_stop">Stop</string>
+    <string name="rvc_live_backend_missing">Live voice conversion needs an active, compatible AudioFlinger capture module.</string>
+    <string name="rvc_live_transport_failed">Could not prepare the system audio link through root.</string>
+    <string name="rvc_live_transport_denied">The app could not open the system audio link. Check the AVCRT module permissions.</string>
+    <string name="rvc_live_transport_timeout">AudioFlinger did not connect to the system audio link in time.</string>
+    <string name="rvc_live_start_failed">Could not start live voice conversion.</string>
+    <string name="rvc_live_incompatible">This ONNX export supports recordings only. Re-export it for live use.</string>
+    <string name="rvc_live_too_slow">The voice engine could not keep up. System capture has returned to its previous mode.</string>
+    <string name="llvc_model_error">LLVC conversion failed: %1$s</string>
+    <string name="llvc_rate_mismatch">This model uses %1$s kHz. Select that LLVC rate or choose another model.</string>
+    <string name="meanvc2_model_error">MeanVC2 conversion failed: %1$s</string>
+    <string name="meanvc2_registration_error">Could not create a MeanVC2 voice: %1$s</string>
+</resources>

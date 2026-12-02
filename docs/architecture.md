@@ -33,6 +33,37 @@ These backends do not need the cellular kernel patches. For apps that record
 through another process or use an unsupported path, having root or installing
 the module is not enough to guarantee processing.
 
+### System microphone voice conversion
+
+**AI Voice → System microphone** uses the existing shared AudioFlinger backend
+on ARM64. Install the matching AVCRT root module and reboot so that backend can
+claim the input path. Select an engine and its models, start live conversion,
+then open a supported recorder or call app. One eligible PCM16 input
+stream is converted at a time; Android can distribute that stream to multiple
+consumers. Zygisk-only routes and SIM calls do not use this pipeline.
+
+All engines run on-device in the same foreground service. The capture path
+exchanges samples through bounded queues and never waits for inference.
+
+- [RVC](../rvc_convert/README.md) runs ContentVec, pitch tracking and a generator.
+  It uses 160 ms blocks with 120 ms of lookahead for 40-frame models or 40 ms for
+  24-frame models. A QNN package can offload its INT8 decoder to Qualcomm Hexagon
+  HTP after a runtime probe.
+- [LLVC](llvc.md) runs a single CPU graph with explicit recurrent
+  state. The graph runs at its declared rate (16, 32 or 48 kHz); capture audio is
+  resampled only when needed. The reference configuration emits 52 ms blocks
+  with 1 ms of lookahead.
+- [MeanVC2](meanvc2.md) runs a 16 kHz CPU pipeline: log-mel features, Fast-U2++,
+  a streaming DiT and Vocos. The 120+40 ms model ingests 160 ms PCM blocks;
+  reference encoding is performed separately when the voice is created.
+
+The capture worker resets model and resampling state on a new epoch.
+
+The capture backend still buffers at least 160 ms before playing converted audio.
+During warmup or an underrun, the active stream supplies silence. Stopping the service or losing its
+heartbeat restores the previously configured capture behavior, which may send
+unmodified microphone audio.
+
 ## Cellular calls
 
 SIM calls use a vendor audio path to the modem that is separate from ordinary

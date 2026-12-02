@@ -47,12 +47,12 @@ public:
     bool process(int16_t* samples, size_t frames, bool* full_voice = nullptr);
 
     bool voiceBypassed() const { return active_cfg_.bypass_voice; }
+    void mixSound(int16_t* samples, size_t frames);
     void mixSound(float* samples, size_t frames);
     void mixSoundPacked24(uint8_t* samples, size_t frames);
 
 private:
     void rebuild();
-    void mixSound(int16_t* samples, size_t frames);
 
     uint32_t  sample_rate_;
     uint32_t  channels_;

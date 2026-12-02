@@ -54,6 +54,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    // FastRPC needs a real filesystem path to the packaged Hexagon skeletons.
+    packaging.jniLibs.useLegacyPackaging = true
+    packaging.jniLibs.keepDebugSymbols += "**/libQnnHtp*Skel.so"
+    packaging.jniLibs.excludes += setOf("**/libQnnDsp*.so", "**/libQnnGpu.so")
 }
 
 dependencies {

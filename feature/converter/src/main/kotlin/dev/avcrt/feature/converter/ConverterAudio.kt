@@ -15,8 +15,7 @@ import kotlin.coroutines.coroutineContext
 /**
  * Mic capture → playback for the AI converter (mono 48 kHz PCM16). A trimmed sibling of the
  * preset editor's PreviewRecorder; the converter feature can't depend on another feature module,
- * so it carries its own copy. No effect is applied here — the recorded mic is the RAW input the
- * RVC engine converts.
+     * so it carries its own copy. The recording is passed to the offline RVC engine.
  */
 class ConverterAudio(private val dispatchers: DispatcherProvider) {
 
@@ -101,61 +100,6 @@ class ConverterAudio(private val dispatchers: DispatcherProvider) {
             runCatching { t.stop() }
             t.release()
             track = null
-        }
-    }
-
-    /**
-     * Continuous duplex loop for realtime: capture 16 kHz mic in ~100 ms chunks, run each through
-     * [convert] (the streaming converter → 48 kHz PCM16), and stream the result to the speaker. Runs
-     * until [isActive] returns false or the coroutine is cancelled. Use headphones to avoid feedback.
-     */
-    @SuppressLint("MissingPermission")
-    suspend fun liveLoop(convert: (ShortArray) -> ShortArray, isActive: () -> Boolean) = withContext(dispatchers.io) {
-        val inRate = 16000
-        val outRate = 48000
-        val recMin = AudioRecord.getMinBufferSize(inRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            .coerceAtLeast(inRate)
-        val rec = AudioRecord(
-            MediaRecorder.AudioSource.MIC, inRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recMin,
-        )
-        if (rec.state != AudioRecord.STATE_INITIALIZED) {
-            rec.release(); throw IllegalStateException("AudioRecord init failed")
-        }
-        record = rec
-        val trkMin = AudioTrack.getMinBufferSize(outRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
-            .coerceAtLeast(outRate)
-        val t = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(outRate)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .build(),
-            )
-            .setBufferSizeInBytes(trkMin)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-        track = t
-        val inChunk = ShortArray(inRate / 10)   // ~100 ms
-        try {
-            rec.startRecording()
-            t.play()
-            while (isActive()) {
-                coroutineContext.ensureActive()
-                val n = rec.read(inChunk, 0, inChunk.size)
-                if (n <= 0) continue
-                val out = convert(if (n == inChunk.size) inChunk else inChunk.copyOf(n))
-                if (out.isNotEmpty()) t.write(out, 0, out.size)
-            }
-        } finally {
-            runCatching { rec.stop() }; rec.release(); record = null
-            runCatching { t.stop() }; t.release(); track = null
         }
     }
 

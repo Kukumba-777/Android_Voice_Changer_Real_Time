@@ -1,5 +1,5 @@
 <resources>
-    <string name="error_media_file_type">Unsupported file. Choose an ONNX model or an Android-supported audio file for its folder.</string>
+    <string name="error_media_file_type">Unsupported file. Choose an ONNX model, RVC package, or supported audio file for its folder.</string>
     <string name="error_media_exists">A file with this name already exists.</string>
     <string name="error_media_too_large">This file is too large to import.</string>
     <string name="error_sound_storage">Could not save the temporary audio file. Check available storage.</string>

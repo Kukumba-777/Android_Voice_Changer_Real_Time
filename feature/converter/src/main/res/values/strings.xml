@@ -3,10 +3,30 @@
     <string name="converter_title">AI Voice</string>
 
     <string name="converter_models_header">Models</string>
-    <string name="converter_models_missing">Import the shared models contentvec.onnx and rmvpe.onnx in Files → AI models.</string>
-    <string name="converter_models_missing_short">Shared models (contentvec.onnx, rmvpe.onnx) not found</string>
-    <string name="converter_no_voices">No voice models. Import a voice net_g ONNX model in Files → AI models.</string>
-    <string name="converter_scan">Scan folder</string>
+    <string name="converter_engine">Engine: %1$s</string>
+    <string name="converter_llvc_rate">LLVC rate: %1$d kHz</string>
+    <string name="converter_models_missing">Import and select a ContentVec encoder matching your RVC model.</string>
+    <string name="converter_models_missing_short">Select a ContentVec encoder</string>
+    <string name="converter_pick_encoder">Choose ContentVec encoder</string>
+    <string name="converter_pick_voice">Choose voice model</string>
+    <string name="converter_import">Import model</string>
+    <string name="converter_import_failed">Could not read the selected model file.</string>
+    <string name="converter_export">Export selected voice file</string>
+    <string name="converter_download_url">Direct HTTPS model link</string>
+    <string name="converter_download_name">Model file name</string>
+    <string name="converter_download">Download model</string>
+    <string name="converter_download_failed">Download failed. Use a direct HTTPS link to a supported model file.</string>
+    <string name="converter_no_voices">Import an RVC voice model (.onnx or .rvcpack).</string>
+    <string name="converter_no_llvc">Import a streaming LLVC model (.llvc.onnx). No ContentVec encoder is needed.</string>
+    <string name="converter_no_meanvc2">Import a MeanVC2 voice package (.meanvc2pack) prepared from a reference recording.</string>
+    <string name="converter_meanvc2_reference">Create voice from WAV</string>
+    <string name="converter_meanvc2_reference_hint">Use 2–10 seconds of clean speech in a PCM16 WAV. The first setup downloads about 460 MB. Reference audio is processed on this device.</string>
+    <string name="converter_meanvc2_preparing">Preparing voice…</string>
+    <string name="converter_meanvc2_downloading">Downloading MeanVC2 weights: %1$d%%</string>
+    <string name="converter_meanvc2_pitch_hint">Shifts the converted voice without changing tempo. It may add latency in live mode.</string>
+    <string name="converter_meanvc2_steps">Synthesis steps: %1$d</string>
+    <string name="converter_meanvc2_steps_hint">2 is the default. Use 1 to reduce live CPU load. Try 3 on a recording to compare; it takes longer.</string>
+    <string name="converter_meanvc2_language_hint">These weights were trained on Mandarin, so Russian pronunciation may be distorted. The reference sets the timbre; pitch and step settings do not change the model’s training language.</string>
 
     <string name="converter_record_header">Your voice</string>
     <string name="converter_record">Record</string>
@@ -14,7 +34,6 @@
     <string name="converter_play_original">Original</string>
 
     <string name="converter_transpose">Transpose: %1$d st</string>
-    <string name="converter_sample_rate">Model sample rate (40 kHz default; verify the model metadata)</string>
 
     <string name="converter_convert">Convert</string>
     <string name="converter_converting">Converting…</string>
@@ -22,8 +41,14 @@
     <string name="converter_save">Save WAV</string>
     <string name="converter_saved">Saved: %1$s</string>
 
-    <string name="converter_live_header">Realtime (test)</string>
-    <string name="converter_live_hint">Live mic → converted playback. On a slower phone it stutters/lags — that\'s the hardware limit, not a bug. Use headphones.</string>
+    <string name="converter_live_header">System microphone · %1$s</string>
+    <string name="converter_live_hint">Processes compatible AudioFlinger microphone streams locally. Start live conversion, then open a recorder or another supported app.</string>
+    <string name="converter_live_preparing">Checking and loading models…</string>
+    <string name="converter_live_waiting">Waiting for compatible capture or buffering audio…</string>
+    <string name="converter_live_active">Converting the microphone stream</string>
+    <string name="converter_rvc_live_backend_hint">For Hexagon acceleration, import an .rvcpack. The app checks the accelerator when starting live conversion.</string>
+    <string name="converter_rvc_live_cpu">Active backend: CPU</string>
+    <string name="converter_rvc_live_hexagon">Active backend: CPU ContentVec + Hexagon INT8 vocoder</string>
     <string name="converter_live">Start live</string>
     <string name="converter_live_stop">Stop live</string>
 
@@ -31,5 +56,5 @@
     <string name="converter_need_recording">Record something first</string>
     <string name="converter_permission_denied">Microphone permission denied</string>
     <string name="converter_record_failed">Could not record audio.</string>
-    <string name="converter_live_failed">Realtime conversion failed.</string>
+    <string name="converter_runtime_unavailable">The voice conversion runtime could not be loaded.</string>
 </resources>

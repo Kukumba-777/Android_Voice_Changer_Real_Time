@@ -18,11 +18,16 @@
 // hook MUST be disabled (else apps get double-pitched). This hook supersedes Zygisk.
 
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <link.h>
 #include <pthread.h>
 #include <sys/system_properties.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
+#include <array>
 #include <atomic>
+#include <cinttypes>
 #include <climits>
 #include <cmath>
 #include <cstdint>
@@ -41,6 +46,7 @@
 #include "avcrt_af_backend.h"
 #include "avcrt_capture_contract.h"
 #include "avcrt_pcm24.h"
+#include "avcrt_rvc_transport.h"
 
 #define LOG_TAG "avcrtaf"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -51,6 +57,105 @@ using avcrt::Engine;
 
 namespace {
 namespace pcm = avcrt::capture_contract;
+namespace rvc = avcrt::rvc;
+
+std::mutex rvc_mutex;
+rvc::SharedStream* rvc_stream = nullptr;
+
+// Capture callbacks are serialized by rvc_mutex. The transport watcher is the
+// sole consumer and logs outside the audio callback and its lock.
+std::array<rvc::CaptureEvent, 64> rvc_events{};
+std::atomic<uint32_t> rvc_events_written{0};
+std::atomic<uint32_t> rvc_events_read{0};
+std::atomic<uint32_t> rvc_events_lost{0};
+
+void queue_rvc_event(const rvc::CaptureEvent& event) {
+    const auto written = rvc_events_written.load(std::memory_order_relaxed);
+    if (written - rvc_events_read.load(std::memory_order_acquire) == rvc_events.size()) {
+        rvc_events_lost.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
+    rvc_events[written % rvc_events.size()] = event;
+    rvc_events_written.store(written + 1, std::memory_order_release);
+}
+
+const char* capture_reason_name(rvc::CaptureReason reason) {
+    switch (reason) {
+        case rvc::CaptureReason::start: return "start";
+        case rvc::CaptureReason::owner_changed: return "owner_changed";
+        case rvc::CaptureReason::rate_changed: return "rate_changed";
+        case rvc::CaptureReason::capture_gap: return "capture_gap";
+        case rvc::CaptureReason::input_overflow: return "input_overflow";
+        case rvc::CaptureReason::heartbeat_timeout: return "heartbeat_timeout";
+        case rvc::CaptureReason::output_underrun: return "output_underrun";
+        case rvc::CaptureReason::output_recovered: return "output_recovered";
+        case rvc::CaptureReason::output_stalled: return "output_stalled";
+    }
+    return "unknown";
+}
+
+void log_rvc_events() {
+    const auto written = rvc_events_written.load(std::memory_order_acquire);
+    auto read = rvc_events_read.load(std::memory_order_relaxed);
+    for (; read != written; ++read) {
+        const auto& e = rvc_events[read % rvc_events.size()];
+        LOGI("RVC capture: reason=%s epoch=%u rate=%u->%u gap_ms=%" PRIu64
+             " in=%u out=%u requested=%u missing=%u late_dropped=%u",
+             capture_reason_name(e.reason), e.epoch, e.previous_rate, e.rate, e.gap_ms,
+             e.input_pending, e.output_pending, e.requested, e.missing, e.late_dropped);
+    }
+    rvc_events_read.store(read, std::memory_order_release);
+    const auto lost = rvc_events_lost.exchange(0, std::memory_order_relaxed);
+    if (lost) LOGW("RVC capture: lost %u diagnostic events", lost);
+}
+
+rvc::Capture rvc_capture(queue_rvc_event);
+
+void* watch_rvc_transport(void*) {
+    int active = -1;
+    for (;;) {
+        log_rvc_events();
+        int next = open(rvc::kPath, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+        struct stat candidate{}, current{};
+        if (next >= 0 && (fstat(next, &candidate) != 0 || !S_ISREG(candidate.st_mode) ||
+                          candidate.st_size != sizeof(rvc::SharedStream))) {
+            close(next);
+            next = -1;
+        }
+        if (next >= 0 && active >= 0 && fstat(active, &current) == 0 &&
+            current.st_dev == candidate.st_dev && current.st_ino == candidate.st_ino) {
+            close(next);
+        } else if (next >= 0 || active >= 0) {
+            auto* mapping = next < 0 ? MAP_FAILED : mmap(nullptr, sizeof(rvc::SharedStream),
+                                                        PROT_READ | PROT_WRITE, MAP_SHARED, next, 0);
+            if (mapping == MAP_FAILED && next >= 0) {
+                close(next);
+                next = -1;
+            }
+            rvc::SharedStream* previous;
+            {
+                std::lock_guard<std::mutex> lock(rvc_mutex);
+                previous = rvc_stream;
+                rvc_stream = mapping == MAP_FAILED ? nullptr : static_cast<rvc::SharedStream*>(mapping);
+                rvc_capture.reset();
+                if (rvc_stream && rvc_stream->magic.load(std::memory_order_acquire) == rvc::kMagic) {
+                    rvc_stream->attached.store(1, std::memory_order_release);
+                }
+            }
+            if (previous) munmap(previous, sizeof(rvc::SharedStream));
+            if (active >= 0) close(active);
+            active = next;
+        }
+        usleep(100000);
+    }
+}
+
+bool process_rvc(const void* owner, uint32_t rate, int16_t* audio, size_t frames, uint32_t channels) {
+    if (frames > rvc::kCapacity) return false;
+    std::unique_lock<std::mutex> lock(rvc_mutex, std::try_to_lock);
+    if (!lock || !rvc_stream || rvc_stream->magic.load(std::memory_order_acquire) != rvc::kMagic) return false;
+    return rvc_capture.process(*rvc_stream, reinterpret_cast<uintptr_t>(owner), rate, audio, frames, channels);
+}
 
 // ---- live config snapshot (mirrored from avcrt.dsp.* props), identical layout to the Zygisk hook ----
 struct WireConfig {
@@ -281,11 +386,6 @@ int hooked_read(void *self, void *buffer, size_t bytes, size_t *read) {
 
     StreamCtx *c = ctx_for(self);
     if (!c->engine) return st;  // Unsupported format or failed query: leave the buffer intact.
-
-    maybe_refresh_config();
-    WireConfig cfg = current_config();
-    if (!cfg.enabled) return st;
-
     const size_t bps = pcm::sample_bytes(c->sample);
     const size_t frame_size = c->channels * bps;
     if (got % frame_size || (c->sample != pcm::Sample::Packed24 &&
@@ -293,6 +393,13 @@ int hooked_read(void *self, void *buffer, size_t bytes, size_t *read) {
     const size_t frames = got / frame_size;
     if (got / bps > UINT_MAX) return st; // The engine passes unsigned counts to SoundTouch.
 
+    maybe_refresh_config();
+    WireConfig cfg = current_config();
+    if (c->sample == pcm::Sample::S16 && process_rvc(self, c->rate, static_cast<int16_t*>(buffer), frames, c->channels)) {
+        if (cfg.enabled) c->engine->mixSound(static_cast<int16_t*>(buffer), frames);
+        return st;
+    }
+    if (!cfg.enabled) return st;
     apply_cfg(c, cfg);
     process_pcm(c, buffer, frames);
     if (!c->logged_processed) {
@@ -369,6 +476,8 @@ bool try_install() {
     } else {
         LOGI("inline-hooked AudioStreamIn::read @%p (getProps=%p, %s); exclusive backend claim pid=%s",
              addr, (void *)g_getAudioProperties, detail ? detail : "standard entry", pid);
+        pthread_t watcher;
+        if (pthread_create(&watcher, nullptr, watch_rvc_transport, nullptr) == 0) pthread_detach(watcher);
     }
     return true;
 }

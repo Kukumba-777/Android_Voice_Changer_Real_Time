@@ -1,0 +1,15 @@
+<resources>
+    <string name="rvc_live_title">Системное изменение голоса</string>
+    <string name="rvc_live_stop">Остановить</string>
+    <string name="rvc_live_backend_missing">Для live-преобразования нужен активный совместимый модуль захвата AudioFlinger.</string>
+    <string name="rvc_live_transport_failed">Не удалось подготовить канал системного звука через root.</string>
+    <string name="rvc_live_transport_denied">Приложение не смогло открыть канал системного звука. Проверьте разрешения модуля AVCRT.</string>
+    <string name="rvc_live_transport_timeout">AudioFlinger не успел подключиться к каналу системного звука.</string>
+    <string name="rvc_live_start_failed">Не удалось запустить live-преобразование голоса.</string>
+    <string name="rvc_live_incompatible">Этот ONNX подходит только для записей. Для live-режима экспортируйте модель заново.</string>
+    <string name="rvc_live_too_slow">Движок не успевает обрабатывать звук. Восстановлен прежний режим микрофона.</string>
+    <string name="llvc_model_error">Ошибка преобразования LLVC: %1$s</string>
+    <string name="llvc_rate_mismatch">Эта модель работает на %1$s кГц. Выбери эту частоту LLVC или другую модель.</string>
+    <string name="meanvc2_model_error">Ошибка преобразования MeanVC2: %1$s</string>
+    <string name="meanvc2_registration_error">Не удалось создать голос MeanVC2: %1$s</string>
+</resources>
