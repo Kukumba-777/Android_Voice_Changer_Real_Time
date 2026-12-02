@@ -13,7 +13,19 @@ the KernelSU/Magisk module processes the audio. Processing runs on the device.
 | **App recordings and VoIP** | Works on supported microphone paths. Processed audio has been confirmed in saved recordings from Camera, Telegram, and Recorder. That does not guarantee support for every app version or VoIP call. |
 | **Soundboard** | Import clips and play them from the floating window. Audio is mixed into the microphone stream, not played through the phone speaker. |
 | **Cellular (SIM) calls** | Works on specific routes with matching kernel patches. Support depends on the call audio path, not just the phone model. |
-| **AI voice conversion (RVC)** | **Not functional.** The app can import ONNX models, but they do not change the live voice. Standard presets and the soundboard do not depend on RVC. |
+| **AI voice conversion (experimental)** | Choose [RVC](rvc_convert/README.md), [LLVC](docs/llvc.md), or [MeanVC2](docs/meanvc2.md) under **AI Voice**. The engines support recordings and the experimental [AudioFlinger live microphone path](docs/architecture.md#system-microphone-voice-conversion). |
+
+### AI voice conversion status
+
+AI voice conversion is **experimental and still in development**. Recordings
+work with all three engines, but live system-microphone conversion uses the
+separate shared AudioFlinger backend, not the Zygisk app hook. It processes one
+compatible PCM16 AudioFlinger input stream at a time; camera, recorder, and
+other apps are covered only when they use that path. Zygisk-only capture paths
+and SIM calls do not use this pipeline. When the AudioFlinger backend is active,
+Zygisk processing steps aside to avoid double processing. The regular module is
+required; the cellular-only module does not include this backend. Expect
+latency, buffering, unsupported formats, and device-dependent performance.
 
 ## Confirmed devices for SIM calls
 
@@ -67,3 +79,11 @@ artifact locations, and the SDK setup script.
 - [How AVCRT works](docs/architecture.md) — DSP, Zygisk, shared AudioFlinger
   capture, cellular routing, and kernel patches.
 - [Build guide](docs/build.md) — toolchain, Gradle commands, and module packages.
+- [RVC conversion](rvc_convert/README.md) — checkpoint export to CPU ONNX or a calibrated Qualcomm `.rvcpack`.
+- [LLVC voice setup](docs/llvc.md) — import a voice, convert recordings, and use the system microphone.
+- [LLVC conversion and distillation](llvc_convert/README.md) — render teacher pairs, train and evaluate students, and export streaming ONNX.
+- [MeanVC2 voice setup](docs/meanvc2.md) — create and import voice profiles on-device.
+
+Downloaded weights, datasets, generated model files, listening samples, debug
+builds, and logs are local outputs. Use the ignored `artifacts/` directory for
+model work and keep those files out of commits.

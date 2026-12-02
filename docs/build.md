@@ -43,5 +43,8 @@ build time. Kernel patches for SIM calls are separate from this workflow.
 
 APK and ZIP outputs are generated, not checked into Git. GitHub Actions checks
 builds on pull requests and only uploads packages when requested in a manual
-run. SoundTouch is distributed under the LGPL; preserve applicable third-party
-notices and follow the dependency license terms when redistributing binaries.
+run. SoundTouch is distributed under the LGPL; the APK uses it as a separate
+shared library for MeanVC2 pitch shifting. The 2.3.3 source is available from
+[SoundTouch upstream](https://codeberg.org/soundtouch/soundtouch/src/tag/2.3.3).
+Preserve applicable third-party notices and follow the license terms when
+redistributing binaries.
