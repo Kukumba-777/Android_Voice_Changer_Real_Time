@@ -14,16 +14,16 @@ minSdk = "30"
 targetSdk = "34"
 
 # Versioning of the app
-versionCode = "5"
-versionName = "0.3.2"
+versionCode = "6"
+versionName = "0.4.0"
 
 # KSU module identity (also written into module.prop at build time)
 moduleId = "avcrt"
 moduleName = "AVCRT Voice Changer"
-moduleVersion = "0.4.12-cellular-preview"
-moduleVersionCode = "17"
+moduleVersion = "0.5.0"
+moduleVersionCode = "18"
 moduleAuthor = "AVCRT"
-moduleDescription = "Real-time voice DSP for compatible app capture via Zygisk, with a separate device-dependent cellular backend."
+moduleDescription = "AI-powered real-time voice conversion with DSP effects for compatible app capture via Zygisk, with a separate device-dependent cellular backend."
 
 # AndroidX
 androidxCore = "1.13.1"
