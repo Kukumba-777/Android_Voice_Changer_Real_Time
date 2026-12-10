@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
-    alias(libs.plugins.avcrt.android.hilt)
+    alias(libs.plugins.liminspace.android.library)
+    alias(libs.plugins.liminspace.android.hilt)
 }
 
 android {
-    namespace = "dev.avcrt.core.root"
+    namespace = "dev.liminspace.core.root"
 }
 
 dependencies {

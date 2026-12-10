@@ -1,14 +1,14 @@
-#include "avcrt_agm_stock_tx.h"
-#include "avcrt_agm_uplink.h"
-#include "avcrt_cellular_backend.h"
-#include "avcrt_mic_state.h"
+#include "liminspace_agm_stock_tx.h"
+#include "liminspace_agm_uplink.h"
+#include "liminspace_cellular_backend.h"
+#include "liminspace_mic_state.h"
 
 #include <array>
 #include <cassert>
 #include <cerrno>
 #include <string>
 
-using namespace avcrt::cellular;
+using namespace liminspace::cellular;
 
 namespace {
 struct Streams {
@@ -75,7 +75,7 @@ void check(Test test, const char* expected) {
 // transaction as production. Each W is an actual submission, not a retry.
 struct QueuedUplink {
     static constexpr size_t kBytes = 1920;
-    avcrt::agm::UplinkWindow window{4};
+    liminspace::agm::UplinkWindow window{4};
     uint64_t done = 0;
     unsigned waited = 0, complete_at = 0, wait_budget = 10;
     bool route_valid = true, reroute_on_completion = false;
@@ -107,7 +107,7 @@ struct QueuedUplink {
 } // namespace
 
 int main() {
-    using avcrt::agm::StockTx;
+    using liminspace::agm::StockTx;
     const auto handset = StockTx::parse("1 42 1234 7 901 4 12\n");
     const auto speaker = StockTx::parse("1 49 1234 8 902 4 12\n");
     assert(handset.matches(4, 12) && speaker.matches(4, 12) && !(handset == speaker));
@@ -120,7 +120,7 @@ int main() {
     assert(!StockTx::parse("1 49 1234 8 902 4 12\nextra").codec);
     assert(!StockTx::parse("2 49 1234 8 902 4 12\n").codec);
     assert(!StockTx::parse("1 49 1234 8 902 4 12").codec);
-    using avcrt::agm::StockRoute;
+    using liminspace::agm::StockRoute;
     const auto codec_route = StockRoute::parse("1 49 1234 8 1 902 4 12\n");
     assert(codec_route.kind == StockRoute::Kind::Codec && codec_route.tx == speaker);
     assert(!codec_route.usb_miid);
@@ -138,7 +138,7 @@ int main() {
                              "1 50 1234 9 2 903 132865 124\n", "1 50 1234 9 3 903 132865 0\n",
                              "1 50 1234 9 2 0 132865 0\n", "1 50 1234 9 2 4294967296 132865 0\n"})
         assert(StockRoute::parse(line).kind == StockRoute::Kind::Unknown);
-    using avcrt::agm::UsbStartEvidence;
+    using liminspace::agm::UsbStartEvidence;
     const auto evidence = UsbStartEvidence::parse("1 34 299651072 7 17251 65537 0 2 4321 4322\n");
     assert(evidence && evidence->route == usb_route && evidence->count == 2 &&
            evidence->contains(4322) && !evidence->contains(0));
@@ -153,12 +153,12 @@ int main() {
                              "1 34 299651072 7 17251 65537 0 2 4321 4322\nextra",
                              "1 34 299651072 7 17251 65536 0 2 4321 4322\n"})
         assert(!UsbStartEvidence::parse(line));
-    using avcrt::agm::MicMuteReport;
-    using avcrt::agm::MicPoll;
-    using avcrt::agm::MicPrivacyReport;
-    using avcrt::agm::MicStatus;
+    using liminspace::agm::MicMuteReport;
+    using liminspace::agm::MicPoll;
+    using liminspace::agm::MicPrivacyReport;
+    using liminspace::agm::MicStatus;
     {
-        using Priming = avcrt::agm::UplinkPriming<4>;
+        using Priming = liminspace::agm::UplinkPriming<4>;
         using namespace std::chrono_literals;
         const Priming::Clock::time_point start{};
         Priming p;
@@ -177,7 +177,7 @@ int main() {
         assert(!p.ready(1, start + 34ms, 10)); // Wrapped slot isn't the old block.
     }
     {
-        using avcrt::agm::UplinkTiming;
+        using liminspace::agm::UplinkTiming;
         using namespace std::chrono_literals;
         UplinkTiming timing;
         const auto start = UplinkTiming::Clock::time_point{};
@@ -225,7 +225,7 @@ int main() {
     assert(mute_readback(true, 0xC, 0, 0x4) == MuteReadback::Conflict);
     assert(mute_readback(false, 0xC, 0xC, 0) == MuteReadback::Conflict);
 
-    using avcrt::agm::empty_va_read;
+    using liminspace::agm::empty_va_read;
     for (auto rc : {0, -ENOSPC, -EAGAIN, -ENODATA}) {
         assert(empty_va_read(rc, 0));
         assert(!empty_va_read(rc, 2));
@@ -233,13 +233,13 @@ int main() {
     assert(!empty_va_read(-EIO, 0));
     {
         std::array<int16_t, 4> pcm{};
-        assert(!avcrt::agm::nonzero_pcm(pcm));
+        assert(!liminspace::agm::nonzero_pcm(pcm));
         pcm.back() = -1;
-        assert(avcrt::agm::nonzero_pcm(pcm)); // even one least-significant bit is nonzero
+        assert(liminspace::agm::nonzero_pcm(pcm)); // even one least-significant bit is nonzero
     }
     {
         std::array<int16_t, 2> pcm{123, -456};
-        avcrt::agm::UplinkSilence silence;
+        liminspace::agm::UplinkSilence silence;
         assert(!silence.prepare(false, false, pcm));
         assert(silence.prepare(false, true, pcm) && pcm[0] == 123);
         for (unsigned i = 0; i < silence.kMaxPeriods; ++i) {

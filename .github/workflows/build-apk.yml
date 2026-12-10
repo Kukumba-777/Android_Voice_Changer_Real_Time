@@ -1,4 +1,4 @@
-name: Build AVCRT APK
+name: Build LiminSpace APK
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ on:
         default: '34'
         required: true
       send_to_telegram:
-        description: Send the APK to Telegram
+        description: Send the debug build to Telegram (APK is split if it exceeds 50 MB)
         type: boolean
         default: false
         required: false
@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: avcrt-apk-${{ github.workflow }}-${{ github.ref }}
+  group: liminspace-apk-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -55,14 +55,14 @@ jobs:
 
       - name: Build APK and module
         run: |
-          ./build_avcrtd.sh
+          ./build_liminspaced.sh
           mkdir -p artifacts
           cp app/build/outputs/apk/debug/app-debug.apk \
-            ksu-module/build/outputs/avcrt-module.zip \
-            ksu-module/build/outputs/avcrt-module-cellular.zip artifacts/
+            ksu-module/build/outputs/liminspace-module.zip \
+            ksu-module/build/outputs/liminspace-module-cellular.zip artifacts/
           (cd artifacts && sha256sum *.apk *.zip > build-artifacts.sha256)
           {
-            echo '### AVCRT build artifacts'
+            echo '### LiminSpace build artifacts'
             echo '```text'
             cat artifacts/build-artifacts.sha256
             echo '```'
@@ -72,26 +72,26 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && (inputs.upload_artifacts || (inputs.send_to_telegram && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)))
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: avcrt-debug-${{ github.sha }}
+          name: liminspace-debug-${{ github.sha }}
           if-no-files-found: error
           retention-days: 14
           path: artifacts/
 
   telegram:
-    name: Send debug APK to Telegram
+    name: Send debug build to Telegram
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.send_to_telegram && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions: {}
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: avcrt-debug-${{ github.sha }}
+          name: liminspace-debug-${{ github.sha }}
           path: artifacts
 
-      - name: Send APK to Telegram
+      - name: Send build to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -105,16 +105,47 @@ jobs:
           (cd artifacts && sha256sum --check build-artifacts.sha256)
           apk="artifacts/app-debug.apk"
           apk_size="$(stat -c '%s' "$apk")"
-          if (( apk_size > 50 * 1024 * 1024 )); then
-            echo "APK exceeds Telegram Bot API's 50 MB upload limit." >&2
-            exit 1
+
+          send_document() {
+            local file="$1" name="$2" mime="$3" response
+            response="$(curl --silent --fail --max-time 300 \
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" \
+              --form "document=@${file};filename=${name};type=${mime}" \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument")" || {
+                echo "Telegram upload failed: ${name}" >&2
+                return 1
+              }
+            python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get("ok") else (print("Telegram rejected the upload.", file=sys.stderr) or 1))' "$response"
+          }
+
+          if (( apk_size <= 50 * 1024 * 1024 )); then
+            send_document "$apk" liminspace-debug.apk application/vnd.android.package-archive
+            exit 0
           fi
 
-          response="$(curl --silent --fail --max-time 180 \
-            --form-string "chat_id=$TELEGRAM_CHAT_ID" \
-            --form "document=@$apk;filename=avcrt-debug.apk;type=application/vnd.android.package-archive" \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument")" || {
-              echo 'Telegram APK upload failed.' >&2
-              exit 1
-          }
-          python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get("ok") else (print("Telegram rejected the APK upload.", file=sys.stderr) or 1))' "$response"
+          # Telegram Bot API caps a single document at 50 MB. The debug APK carries four native
+          # ABIs plus the module ZIPs, so upload it as ordered chunks and a join note instead of
+          # failing the whole build.
+          echo "APK is ${apk_size} bytes; uploading ordered 45 MB chunks."
+          rm -f artifacts/liminspace-debug.apk.[0-9]* artifacts/liminspace-debug-join.txt
+          split -b 45M -d -a 3 --numeric-suffixes=1 "$apk" artifacts/liminspace-debug.apk.
+          apk_sha="$(sha256sum "$apk" | cut -d' ' -f1)"
+          cat > artifacts/liminspace-debug-join.txt <<EOF
+          LiminSpace debug APK (split for Telegram's 50 MB document limit)
+
+          Reassemble on Linux/macOS:
+            cat liminspace-debug.apk.[0-9]* > liminspace-debug.apk
+
+          Reassemble on Windows (PowerShell 5.1 or newer):
+            \$parts = Get-ChildItem liminspace-debug.apk.[0-9]* | Sort-Object Name
+            \$out = [IO.File]::Create("liminspace-debug.apk")
+            \$parts | ForEach-Object { \$in = [IO.File]::OpenRead(\$_.FullName); \$in.CopyTo(\$out); \$in.Dispose() }
+            \$out.Dispose()
+
+          SHA-256: ${apk_sha}
+          EOF
+          send_document artifacts/liminspace-debug-join.txt liminspace-debug-join.txt text/plain
+          shopt -s nullglob
+          for part in artifacts/liminspace-debug.apk.[0-9]*; do
+            send_document "$part" "$(basename "$part")" application/octet-stream
+          done

@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
-    alias(libs.plugins.avcrt.android.hilt)
+    alias(libs.plugins.liminspace.android.library)
+    alias(libs.plugins.liminspace.android.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "dev.avcrt.data"
+    namespace = "dev.liminspace.data"
 }
 
 dependencies {

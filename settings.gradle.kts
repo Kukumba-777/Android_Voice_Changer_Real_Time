@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AVCRT"
+rootProject.name = "LiminSpace"
 
 include(":app")
 
@@ -40,9 +40,12 @@ include(":feature:logs")
 include(":feature:settings")
 include(":feature:converter")
 include(":feature:files")
+include(":feature:studio")
 
 include(":engine:api")
 include(":engine:hal")
 include(":engine:rvc")
+include(":engine:avatar")
+include(":engine:vcam")
 
 include(":ksu-module")

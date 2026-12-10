@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="converter_title">AI-голос</string>
+    <string name="converter_title">AI-функции</string>
+    <string name="converter_tab_voice">Голос</string>
+    <string name="converter_tab_video">Видео</string>
+    <string name="converter_hero_title">Живое преобразование голоса</string>
+    <string name="converter_hero_desc">Говорите один раз — новое звучание слышат все поддерживаемые приложения.</string>
+    <string name="converter_models_subtitle">Выберите движок, энкодер и голос</string>
+    <string name="converter_export_short">Экспорт</string>
+    <string name="converter_lab_subtitle">Запишите образец, преобразуйте, сравните и сохраните</string>
+    <string name="converter_recording_hint">Запись… говорите естественно и нажмите «Стоп».</string>
+    <string name="converter_pitch_short">Высота</string>
+    <string name="converter_semitones">%1$d пт</string>
+    <string name="converter_save_short">Сохранить</string>
+    <string name="converter_live_ready">Готово. Запустите live и откройте поддерживаемое приложение.</string>
+    <string name="converter_live_need_model">Выберите полный набор моделей для live.</string>
+    <string name="converter_video_title">Виртуальная камера</string>
+    <string name="converter_video_desc">Импортируйте 2D- или 3D-аватар и управляйте им движениями лица. Трекинг работает на устройстве. Для подмены камеры нужен root, а приложение должно быть выбрано в области действия LSPosed или Vector.</string>
+    <string name="converter_video_open_studio">Открыть студию аватаров</string>
 
     <string name="converter_models_header">Модели</string>
     <string name="converter_engine">Движок: %1$s</string>

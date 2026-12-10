@@ -15,9 +15,9 @@ import org.gradle.kotlin.dsl.getByType
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         with(pluginManager) {
-            apply("avcrt.android.library")
-            apply("avcrt.android.compose")
-            apply("avcrt.android.hilt")
+            apply("liminspace.android.library")
+            apply("liminspace.android.compose")
+            apply("liminspace.android.hilt")
         }
 
         val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")

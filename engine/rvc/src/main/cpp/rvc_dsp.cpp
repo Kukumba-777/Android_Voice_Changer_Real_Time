@@ -6,7 +6,7 @@
 #include <vector>
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_avcrt_engine_rvc_RvcNative_configureDspSearch(JNIEnv* env, jobject, jstring directory) {
+Java_dev_liminspace_engine_rvc_RvcNative_configureDspSearch(JNIEnv* env, jobject, jstring directory) {
     const char* path = env->GetStringUTFChars(directory, nullptr);
     if (!path) return JNI_FALSE;
     std::string search(path);
@@ -85,7 +85,7 @@ void estimate(const float* audio, int size, float* output, int frames) {
 }  // namespace
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_avcrt_engine_rvc_RvcNative_estimateF0(JNIEnv* env, jobject, jfloatArray audio, jfloatArray pitch) {
+Java_dev_liminspace_engine_rvc_RvcNative_estimateF0(JNIEnv* env, jobject, jfloatArray audio, jfloatArray pitch) {
     const int samples = env->GetArrayLength(audio);
     const int frames = env->GetArrayLength(pitch);
     if (samples < 256 || frames == 0) return;

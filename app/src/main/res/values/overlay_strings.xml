@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="overlay_expand">Open AVCRT controls</string>
+    <string name="overlay_expand">Open LiminSpace controls</string>
     <string name="overlay_collapse">Collapse</string>
-    <string name="overlay_engine">AVCRT engine</string>
+    <string name="overlay_engine">LiminSpace engine</string>
+    <string name="overlay_layer_dsp">DSP</string>
+    <string name="overlay_layer_ai_voice">AI voice</string>
+    <string name="overlay_layer_ai_video">AI video</string>
+    <string name="overlay_layer_avatar">3D character</string>
+    <string name="overlay_layer_soon">soon</string>
     <string name="overlay_presets">Presets</string>
     <string name="overlay_sounds">Sounds</string>
     <string name="overlay_builtin">Built-in</string>
     <string name="overlay_custom">Custom</string>
     <string name="overlay_no_presets">No presets</string>
-    <string name="overlay_sound_enable">Turn on AVCRT to play into the microphone stream.</string>
+    <string name="overlay_sound_enable">Turn on LiminSpace to play into the microphone stream.</string>
     <string name="overlay_no_sounds">Import clips in Files → Sounds.</string>
     <string name="overlay_sort_name">By name</string>
     <string name="overlay_sort_recent">Newest first</string>
     <string name="overlay_clip_volume">Clip volume: %1$d%%</string>
     <string name="overlay_play_clip">Play %1$s into the microphone stream</string>
     <string name="overlay_stop_clip">Stop %1$s</string>
-    <string name="overlay_channel_name">AVCRT overlay</string>
-    <string name="overlay_notification_title">AVCRT</string>
-    <string name="overlay_notification_text">Floating window is active</string>
+    <string name="overlay_channel_name">LiminSpace overlay</string>
+    <string name="overlay_notification_title">LiminSpace</string>
+    <string name="overlay_notification_text">Floating studio is active</string>
 </resources>

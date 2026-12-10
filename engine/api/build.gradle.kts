@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
+    alias(libs.plugins.liminspace.android.library)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "dev.avcrt.engine.api"
+    namespace = "dev.liminspace.engine.api"
 }
 
 dependencies {

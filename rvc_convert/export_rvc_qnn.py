@@ -1,4 +1,4 @@
-"""Calibrate the split RVC decoder and assemble the portable AVCRT voice package."""
+"""Calibrate the split RVC decoder and assemble the portable LiminSpace voice package."""
 
 import math
 import os
@@ -129,7 +129,7 @@ def build_package(staging, destination, contentvec, clips, width, frames, rate, 
 
     archive = staging / "voice.rvcpack"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as package:
-        package.writestr("format", "avcrt-rvc-htp-v1\n")
+        package.writestr("format", "liminspace-rvc-htp-v1\n")
         for name in ("voice.onnx", "prefix.onnx", "decoder.onnx"):
             package.write(staging / name, name)
     os.replace(archive, destination)

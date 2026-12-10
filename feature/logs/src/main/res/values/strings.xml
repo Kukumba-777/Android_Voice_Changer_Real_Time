@@ -8,7 +8,7 @@
     <string name="logs_clear">Clear</string>
     <string name="logs_share">Share</string>
     <string name="logs_empty">No log entries yet.</string>
-    <string name="logs_share_subject">AVCRT logs</string>
+    <string name="logs_share_subject">LiminSpace logs</string>
     <string name="logs_run_diagnostics">Run diagnostics</string>
 
     <!-- Multi-source viewer -->

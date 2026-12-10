@@ -1,7 +1,7 @@
 plugins {
-    alias(libs.plugins.avcrt.android.feature)
+    alias(libs.plugins.liminspace.android.feature)
 }
 
 android {
-    namespace = "dev.avcrt.feature.logs"
+    namespace = "dev.liminspace.feature.logs"
 }

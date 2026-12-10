@@ -1,19 +1,19 @@
-#include "avcrt_agm_uplink.h"
-#include "avcrt_cellular_backend.h"
-#include "avcrt_engine.h"
-#include "avcrt_log.h"
+#include "liminspace_agm_uplink.h"
+#include "liminspace_cellular_backend.h"
+#include "liminspace_engine.h"
+#include "liminspace_log.h"
 
 #include <array>
 #include <cassert>
 #include <cstdlib>
 #include <fstream>
 
-namespace avcrt::log {
+namespace liminspace::log {
 void i(const char*, ...) {} // No Android logging dependency on the host.
 }
 
-using namespace avcrt;
-using namespace avcrt::cellular;
+using namespace liminspace;
+using namespace liminspace::cellular;
 using namespace std::chrono_literals;
 
 namespace {
@@ -21,7 +21,7 @@ constexpr unsigned kRate = 48000;
 using Period = std::array<int16_t, kRate / 100>;
 
 struct SoundboardFiles {
-    char dir[sizeof("./avcrt-engine.XXXXXX")] = "./avcrt-engine.XXXXXX";
+    char dir[sizeof("./liminspace-engine.XXXXXX")] = "./liminspace-engine.XXXXXX";
     int previous = -1;
 
     SoundboardFiles() {
@@ -100,7 +100,7 @@ int main() {
 
     // Leave Original voice while TX is already leased. The new preset needs
     // warm-up, but even its soundboard mix must not leak into the zero blocks.
-    avcrt::agm::UplinkSilence silence;
+    liminspace::agm::UplinkSilence silence;
     ++preset.revision;
     preset.bypass_voice = false;
     preset.pitch_semitones = -6.0;

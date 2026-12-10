@@ -1,9 +1,11 @@
 <resources>
     <string name="error_media_file_type">Unsupported file. Choose an ONNX model, RVC package, or supported audio file for its folder.</string>
     <string name="error_media_exists">A file with this name already exists.</string>
+    <string name="error_media_missing">The file no longer exists. Refresh the folder.</string>
+    <string name="error_media_io">Could not access the media folder. Check free space and permissions.</string>
     <string name="error_media_too_large">This file is too large to import.</string>
     <string name="error_sound_storage">Could not save the temporary audio file. Check available storage.</string>
     <string name="error_sound_decode">Could not decode this audio file.</string>
-    <string name="error_sound_engine_off">Turn on AVCRT to play clips into the microphone stream.</string>
-    <string name="error_sound_module">Update the AVCRT module and reboot to enable sound playback.</string>
+    <string name="error_sound_engine_off">Turn on LiminSpace to play clips into the microphone stream.</string>
+    <string name="error_sound_module">Update the LiminSpace module and reboot to enable sound playback.</string>
 </resources>

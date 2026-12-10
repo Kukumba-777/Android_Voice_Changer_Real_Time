@@ -1,4 +1,4 @@
-#include "avcrt_rvc_transport.h"
+#include "liminspace_rvc_transport.h"
 
 #include <fcntl.h>
 #include <jni.h>
@@ -8,16 +8,16 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace rvc = avcrt::rvc;
+namespace rvc = liminspace::rvc;
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_layout(JNIEnv* env, jobject) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_layout(JNIEnv* env, jobject) {
     const std::string layout = std::string(rvc::kPath) + ":" + std::to_string(sizeof(rvc::SharedStream));
     return env->NewStringUTF(layout.c_str());
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_open(JNIEnv*, jobject) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_open(JNIEnv*, jobject) {
     const int fd = open(rvc::kStagingPath, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0) return 0;
     struct stat st{};
@@ -34,14 +34,14 @@ Java_dev_avcrt_engine_rvc_live_LiveBridge_open(JNIEnv*, jobject) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_attached(JNIEnv*, jobject, jlong handle) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_attached(JNIEnv*, jobject, jlong handle) {
     auto& stream = *reinterpret_cast<rvc::SharedStream*>(handle);
     stream.heartbeat.store(rvc::now_ms(), std::memory_order_release);
     return stream.attached.load(std::memory_order_acquire) != 0;
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_status(JNIEnv*, jobject, jlong handle) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_status(JNIEnv*, jobject, jlong handle) {
     auto& stream = *reinterpret_cast<rvc::SharedStream*>(handle);
     stream.heartbeat.store(rvc::now_ms(), std::memory_order_release);
     const uint32_t epoch = stream.input_epoch.load(std::memory_order_acquire);
@@ -53,14 +53,14 @@ Java_dev_avcrt_engine_rvc_live_LiveBridge_status(JNIEnv*, jobject, jlong handle)
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_queueDepth(JNIEnv*, jobject, jlong handle) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_queueDepth(JNIEnv*, jobject, jlong handle) {
     const auto& stream = *reinterpret_cast<rvc::SharedStream*>(handle);
     return static_cast<jlong>((static_cast<uint64_t>(stream.input.available()) << 32) |
                               stream.output.available());
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_read(JNIEnv* env, jobject, jlong handle, jshortArray input, jint epoch) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_read(JNIEnv* env, jobject, jlong handle, jshortArray input, jint epoch) {
     auto& stream = *reinterpret_cast<rvc::SharedStream*>(handle);
     const auto count = env->GetArrayLength(input);
     if (stream.input_epoch.load(std::memory_order_acquire) != static_cast<uint32_t>(epoch) ||
@@ -73,12 +73,12 @@ Java_dev_avcrt_engine_rvc_live_LiveBridge_read(JNIEnv* env, jobject, jlong handl
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_reset(JNIEnv*, jobject, jlong handle) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_reset(JNIEnv*, jobject, jlong handle) {
     reinterpret_cast<rvc::SharedStream*>(handle)->input.discard();
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_write(JNIEnv* env, jobject, jlong handle, jshortArray output, jint epoch) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_write(JNIEnv* env, jobject, jlong handle, jshortArray output, jint epoch) {
     auto& stream = *reinterpret_cast<rvc::SharedStream*>(handle);
     const uint32_t current = static_cast<uint32_t>(epoch);
     if (stream.input_epoch.load(std::memory_order_acquire) != current) return JNI_FALSE;
@@ -96,7 +96,7 @@ Java_dev_avcrt_engine_rvc_live_LiveBridge_write(JNIEnv* env, jobject, jlong hand
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_avcrt_engine_rvc_live_LiveBridge_close(JNIEnv*, jobject, jlong handle) {
+Java_dev_liminspace_engine_rvc_live_LiveBridge_close(JNIEnv*, jobject, jlong handle) {
     auto* stream = reinterpret_cast<rvc::SharedStream*>(handle);
     stream->heartbeat.store(0, std::memory_order_release);
     munmap(stream, sizeof(*stream));

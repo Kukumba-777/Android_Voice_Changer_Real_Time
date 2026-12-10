@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a standard pitch-conditioned RVC v1/v2 checkpoint for AVCRT."""
+"""Export a standard pitch-conditioned RVC v1/v2 checkpoint for LiminSpace."""
 
 import argparse
 import math
@@ -155,7 +155,7 @@ def export(args):
         graph = onnx.load(staged)
         # Keep the default ONNX IR compatible with the Android ORT version.
         graph.ir_version = 10
-        onnx.helper.set_model_props(graph, {"avcrt.rvc.version": version, "avcrt.rvc.sample_rate": str(rate)})
+        onnx.helper.set_model_props(graph, {"liminspace.rvc.version": version, "liminspace.rvc.sample_rate": str(rate)})
         onnx.checker.check_model(graph)
         onnx.save(graph, staged)
         options = ort.SessionOptions()

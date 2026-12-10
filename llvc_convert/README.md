@@ -1,6 +1,6 @@
-# LLVC models for AVCRT
+# LLVC models for LiminSpace
 
-LLVC runs on the phone as a self-contained streaming ONNX graph. AVCRT supports
+LLVC runs on the phone as a self-contained streaming ONNX graph. LiminSpace supports
 models trained at 16, 32, or 48 kHz. An RVC checkpoint cannot be exported directly
 as LLVC: use RVC to generate target audio and train a separate LLVC student.
 
@@ -15,7 +15,7 @@ as LLVC: use RVC to generate target audio and train a separate LLVC student.
 
 ## Phone setup
 
-See [LLVC in AVCRT](../docs/llvc.md) for model import, recording conversion,
+See [LLVC in LiminSpace](../docs/llvc.md) for model import, recording conversion,
 and live microphone setup.
 
 ## Setup and export an existing checkpoint
@@ -45,7 +45,7 @@ python llvc_convert/export_llvc.py "$WORK/G_500000.pth" \
 For your own weights, substitute the generator checkpoint and the config from
 the same run. The exporter checks whole-clip vs. streaming PyTorch, then checks
 ONNX audio and cache states against PyTorch over consecutive blocks and verifies
-finite output over the full run. It exports AVCRT's `llvc-stream-v1` format with
+finite output over the full run. It exports LiminSpace's `llvc-stream-v1` format with
 the sample rate and context sizes in the metadata. The default `--chunk-factor 4`
 produces 52 ms of audio per call for the reference configs (832, 1664, or 2496
 samples at 16, 32, or 48 kHz). This is block size, not microphone latency.

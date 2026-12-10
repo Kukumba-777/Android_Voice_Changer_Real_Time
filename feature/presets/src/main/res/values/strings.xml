@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="presets_title">Presets</string>
+    <string name="presets_title">DSP Presets</string>
+    <string name="presets_back">Back</string>
     <string name="presets_builtin_section">Built-in</string>
     <string name="presets_custom_section">Custom</string>
     <string name="presets_apply">Apply</string>

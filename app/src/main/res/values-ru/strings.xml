@@ -1,12 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AVCRT</string>
-    <string name="app_full_name">Изменение голоса в реальном времени</string>
+    <string name="app_name">LiminSpace</string>
 
     <string name="nav_home">Главная</string>
-    <string name="nav_presets">Пресеты</string>
     <string name="nav_converter">AI</string>
     <string name="nav_logs">Логи</string>
     <string name="nav_settings">Настройки</string>
     <string name="nav_files">Файлы</string>
+
+    <string name="setup_title">Настройка LiminSpace</string>
+    <string name="setup_subtitle">Однократная настройка системы. Root, аудиомодуль и перезагрузка откроют все функции.</string>
+    <string name="setup_step_root">Root-доступ</string>
+    <string name="setup_step_module">Модуль LiminSpace</string>
+    <string name="setup_step_reboot">Перезагрузка</string>
+    <string name="setup_checking">Проверяем…</string>
+    <string name="setup_root_checking">Проверяем root-доступ…</string>
+    <string name="setup_root_unavailable">Root-доступ недоступен на этом устройстве.</string>
+    <string name="setup_root_granted">Получен · %1$s</string>
+    <string name="setup_root_denied">Отклонён. Разрешите root, чтобы продолжить.</string>
+    <string name="setup_root_action">Разрешить root</string>
+    <string name="setup_module_missing">Не установлен. Установите встроенный модуль, чтобы продолжить.</string>
+    <string name="setup_module_waiting_root">Ожидание root-доступа.</string>
+    <string name="setup_module_installed">Установлен. Перезагрузите устройство для активации.</string>
+    <string name="setup_module_ready">Установлен и активен.</string>
+    <string name="setup_module_zygisk">Установлен, но служба не обнаружена. Установите вариант только для сотовых или проверьте Zygisk.</string>
+    <string name="setup_module_disabled">Модуль отключён в менеджере root.</string>
+    <string name="setup_module_not_started">Служба модуля не запускалась в этой загрузке.</string>
+    <string name="setup_module_early_boot">Модуль прошёл раннюю загрузку, но поздняя служба не запустилась.</string>
+    <string name="setup_module_not_running">Служба модуля запускалась, но daemon не работает.</string>
+    <string name="setup_module_unknown">Не удалось проверить состояние модуля.</string>
+    <string name="setup_module_install">Установить модуль</string>
+    <string name="setup_module_install_cellular">Только сотовые</string>
+    <string name="setup_module_reinstall">Переустановить модуль</string>
+    <string name="setup_reboot_done">Готово. LiminSpace настроен.</string>
+    <string name="setup_reboot_needed">Перезагрузите устройство, чтобы завершить настройку.</string>
+    <string name="setup_reboot_locked">Сначала завершите шаг с модулем.</string>
+    <string name="setup_reboot_action">Перезагрузить устройство</string>
+    <string name="setup_check_again">Проверить снова</string>
+    <string name="setup_footer">Закроется автоматически после настройки.</string>
 </resources>

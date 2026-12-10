@@ -1,6 +1,6 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
-    alias(libs.plugins.avcrt.android.hilt)
+    alias(libs.plugins.liminspace.android.library)
+    alias(libs.plugins.liminspace.android.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -10,7 +10,7 @@ val moduleVersion     = libs.versions.moduleVersion.get()
 val moduleVersionCode = libs.versions.moduleVersionCode.get()
 
 android {
-    namespace = "dev.avcrt.engine.hal"
+    namespace = "dev.liminspace.engine.hal"
 
     buildFeatures {
         buildConfig = true

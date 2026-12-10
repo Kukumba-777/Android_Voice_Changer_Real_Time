@@ -6,7 +6,7 @@ import java.util.zip.ZipFile
  * Build the bundled KSU module:
  *   1. compile the native targets via NDK + CMake
  *   2. assemble a Magisk/KernelSU-format module zip from the release native outputs
- *   3. drop the zip into `app/src/main/assets/avcrt-module.zip`
+ *   3. drop the zip into `app/src/main/assets/liminspace-module.zip`
  *
  * Module identity (id/name/version/etc.) comes from the version catalog so
  * the Kotlin side, module.prop, and CMake never disagree. The :engine:hal
@@ -16,27 +16,27 @@ import java.util.zip.ZipFile
  * artifacts we care about are the .so files and the bundled zip.
  */
 plugins {
-    alias(libs.plugins.avcrt.android.library)
+    alias(libs.plugins.liminspace.android.library)
 }
 
 android {
-    namespace = "dev.avcrt.ksumodule"
+    namespace = "dev.liminspace.ksumodule"
     ndkVersion = libs.versions.androidNdk.get()
 
     defaultConfig {
         externalNativeBuild {
             cmake {
                 cppFlags("-std=c++17", "-fexceptions", "-frtti", "-O3", "-fvisibility=hidden")
-                // c++_STATIC, not c++_shared: libavcrtfx.so is dlopen'd by the
+                // c++_STATIC, not c++_shared: libliminspacefx.so is dlopen'd by the
                 // audio HAL / audioserver, NOT by our app, so libc++_shared.so is
                 // NOT in the loading process's linker namespace and a c++_shared
                 // build fails to dlopen (effect silently skipped). Static libc++
                 // makes the .so self-contained; the version-script exports only
                 // AUDIO_EFFECT_LIBRARY_INFO_SYM so there's no STL symbol leakage.
                 arguments("-DANDROID_STL=c++_static")
-                // AGP builds all module natives from one CMakeLists: avcrtd (the
-                // cellular daemon), zygisk_avcrt (the app-capture hook, arm64 only),
-                // and the legacy avcrtfx soundfx lib (kept but no longer staged).
+                // AGP builds all module natives from one CMakeLists: liminspaced (the
+                // cellular daemon), zygisk_liminspace (the app-capture hook, arm64 only),
+                // and the legacy liminspacefx soundfx lib (kept but no longer staged).
             }
         }
         ndk {
@@ -71,11 +71,11 @@ val moduleDescription    = libs.versions.moduleDescription.get()
 
 val moduleTemplateDir = layout.projectDirectory.dir("src/main/module")
 val assemblyDir       = layout.buildDirectory.dir("ksu-module-assembly")
-val cellularOnly = providers.gradleProperty("avcrtCellularOnly").map { it.toBooleanStrict() }.orElse(false)
+val cellularOnly = providers.gradleProperty("liminspaceCellularOnly").map { it.toBooleanStrict() }.orElse(false)
 
 /**
  * Writes module.prop with values from the version catalog. The id MUST match
- * [dev.avcrt.core.common.AvcrtPaths.MODULE_ID] — both sides resolve from the
+ * [dev.liminspace.core.common.LiminSpacePaths.MODULE_ID] — both sides resolve from the
  * same catalog entry so a drift is impossible.
  */
 val writeModuleProp by tasks.registering {
@@ -116,10 +116,11 @@ afterEvaluate {
     val releaseNativeOutput = tasks.named<ExternalNativeBuildTask>("externalNativeBuildRelease").flatMap { it.soFolder }
     stageModuleBinaries.configure {
         val payloads = mapOf(
-            "avcrtd" to "bin/avcrtd",
-            "libzygisk_avcrt.so" to "zygisk/arm64-v8a.so",
-            "libavcrt_afhook.so" to "system/lib64/libavcrt_afhook.so",
-            "avcrt_inject" to "bin/avcrt_inject",
+            "liminspaced" to "bin/liminspaced",
+            "liminspace_camera_probe" to "bin/liminspace_camera_probe",
+            "libzygisk_liminspace.so" to "zygisk/arm64-v8a.so",
+            "libliminspace_afhook.so" to "system/lib64/libliminspace_afhook.so",
+            "liminspace_inject" to "bin/liminspace_inject",
         )
         for ((source, destination) in payloads) {
             val binary = releaseNativeOutput.map { it.file("arm64-v8a/$source") }
@@ -147,11 +148,11 @@ fun Zip.configureModuleZip(fileName: String, withoutZygisk: Boolean, withAf: Boo
     includeEmptyDirs = false
     // Managers may skip the whole module when no Zygisk provider is enabled.
     if (withoutZygisk) exclude("zygisk", "zygisk/**")
-    if (!withAf) exclude("system/**/libavcrt_afhook.so", "bin/avcrt_inject", "sepolicy.rule")
+    if (!withAf) exclude("system/**/libliminspace_afhook.so", "bin/liminspace_inject", "sepolicy.rule")
 
     // Resolve rootProject refs at configuration time — only plain File objects
     // (which are serializable) are captured in the doLast action below.
-    val assetsDst = if (fileName == "avcrt-module-af-experimental.zip") null
+    val assetsDst = if (fileName == "liminspace-module-af-experimental.zip") null
         else rootProject.file("app/src/main/assets/$fileName")
     val rootDir = rootProject.projectDir
     assetsDst?.let { outputs.file(it) }
@@ -159,12 +160,12 @@ fun Zip.configureModuleZip(fileName: String, withoutZygisk: Boolean, withAf: Boo
     doLast {
         val src = archiveFile.get().asFile
         ZipFile(src).use { zip ->
-            for (required in listOf("module.prop", "customize.sh", "post-fs-data.sh", "service.sh", "uninstall.sh", "bin/avcrtd")) {
+            for (required in listOf("module.prop", "customize.sh", "post-fs-data.sh", "service.sh", "uninstall.sh", "bin/liminspaced", "bin/liminspace_camera_probe")) {
                 check(zip.getEntry(required)?.isDirectory == false) { "$fileName is missing $required" }
             }
             val hasZygisk = zip.entries().asSequence().any { it.name == "zygisk" || it.name.startsWith("zygisk/") }
             check(hasZygisk != withoutZygisk) { "Unexpected Zygisk contents in $fileName" }
-            for (entry in listOf("system/lib64/libavcrt_afhook.so", "bin/avcrt_inject", "sepolicy.rule")) {
+            for (entry in listOf("system/lib64/libliminspace_afhook.so", "bin/liminspace_inject", "sepolicy.rule")) {
                 check((zip.getEntry(entry)?.isDirectory == false) == withAf) {
                     "Unexpected presence or absence of $entry in $fileName"
                 }
@@ -188,16 +189,16 @@ fun Zip.configureModuleZip(fileName: String, withoutZygisk: Boolean, withAf: Boo
 }
 
 val bundleCellularModuleZip by tasks.registering(Zip::class) {
-    configureModuleZip("avcrt-module-cellular.zip", withoutZygisk = true)
+    configureModuleZip("liminspace-module-cellular.zip", withoutZygisk = true)
 }
 
 val bundleExperimentalAfModuleZip by tasks.registering(Zip::class) {
-    configureModuleZip("avcrt-module-af-experimental.zip", withoutZygisk = true, withAf = true)
+    configureModuleZip("liminspace-module-af-experimental.zip", withoutZygisk = true, withAf = true)
 }
 
-// Standalone manual diagnostic; never staged into the AVCRT APK or module.
+// Standalone manual diagnostic; never staged into the LiminSpace APK or module.
 val stagefrightSource = rootProject.layout.projectDirectory.file("tools/capture-probe/stagefright_breakpoint.c")
-val stagefrightCounter = layout.buildDirectory.file("stagefright-probe/avcrt-stagefright-counter")
+val stagefrightCounter = layout.buildDirectory.file("stagefright-probe/liminspace-stagefright-counter")
 val stagefrightCompiler = androidComponents.sdkComponents.sdkDirectory.map {
     it.file("ndk/${libs.versions.androidNdk.get()}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang")
 }
@@ -212,19 +213,19 @@ val compileStagefrightCounter by tasks.registering(Exec::class) {
 
 val bundleExperimentalStagefrightModuleZip by tasks.registering(Zip::class) {
     dependsOn(compileStagefrightCounter)
-    archiveFileName.set("avcrt-module-stagefright-probe.zip")
+    archiveFileName.set("liminspace-module-stagefright-probe.zip")
     destinationDirectory.set(layout.buildDirectory.dir("outputs"))
     from("src/stagefright-probe/module")
     from(stagefrightCounter) { into("bin") }
     doLast {
         ZipFile(archiveFile.get().asFile).use { zip ->
             val files = zip.entries().asSequence().filterNot { it.isDirectory }.map { it.name }.toSet()
-            check(files == setOf("module.prop", "customize.sh", "bin/avcrt-stagefright-counter"))
+            check(files == setOf("module.prop", "customize.sh", "bin/liminspace-stagefright-counter"))
         }
     }
 }
 
 val bundleModuleZip by tasks.registering(Zip::class) {
     dependsOn(bundleCellularModuleZip)
-    configureModuleZip("avcrt-module.zip", withoutZygisk = cellularOnly.get(), withAf = !cellularOnly.get())
+    configureModuleZip("liminspace-module.zip", withoutZygisk = cellularOnly.get(), withAf = !cellularOnly.get())
 }

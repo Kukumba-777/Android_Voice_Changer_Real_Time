@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Keep shared URIs scoped to the managed media library, not the whole app sandbox. -->
+    <external-files-path name="voice_models" path="models/" />
+    <external-files-path name="video_models" path="video_models/" />
+    <external-files-path name="avatars" path="avatars/" />
+    <external-files-path name="videos" path="videos/" />
+    <files-path name="sounds" path="sounds/" />
+</paths>

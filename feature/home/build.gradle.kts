@@ -1,9 +1,9 @@
 plugins {
-    alias(libs.plugins.avcrt.android.feature)
+    alias(libs.plugins.liminspace.android.feature)
 }
 
 android {
-    namespace = "dev.avcrt.feature.home"
+    namespace = "dev.liminspace.feature.home"
 }
 
 dependencies {

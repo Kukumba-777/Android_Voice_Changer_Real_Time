@@ -1,16 +1,16 @@
-# How AVCRT works
+# How LiminSpace works
 
 [Back to the project overview](../README.md)
 
-AVCRT separates the controls from the audio processing. The Kotlin/Compose app
+LiminSpace separates the controls from the audio processing. The Kotlin/Compose app
 stores presets and the enabled state, manages the installed root module, and
 controls the soundboard. Native C++ code in the module processes audio where the
-active backend can access it. AVCRT does not create a virtual microphone device
+active backend can access it. LiminSpace does not create a virtual microphone device
 that every app can select.
 
 ## Voice DSP and soundboard
 
-The shared [`Engine`](../ksu-module/src/main/cpp/src/avcrt_engine.cpp) processes
+The shared [`Engine`](../ksu-module/src/main/cpp/src/liminspace_engine.cpp) processes
 PCM audio. It applies configured voice effects and uses
 [SoundTouch](https://codeberg.org/soundtouch/soundtouch) for pitch and tempo
 processing. The effects chain supplies features such as EQ, gating, distortion,
@@ -20,7 +20,7 @@ formant shifter or AI voice conversion.
 The app decodes and prepares imported clips ahead of playback. On a backend
 that supports the soundboard, the engine mixes clip audio with the microphone
 signal after voice processing. **Original voice** skips voice effects but still
-allows that mix. Turning AVCRT off disables processing instead.
+allows that mix. Turning LiminSpace off disables processing instead.
 
 ## App recordings and internet calls
 
@@ -35,8 +35,8 @@ the module is not enough to guarantee processing.
 
 ### System microphone voice conversion
 
-**AI Voice → System microphone** uses the existing shared AudioFlinger backend
-on ARM64. Install the matching AVCRT root module and reboot so that backend can
+**AI Functions → System microphone** uses the existing shared AudioFlinger backend
+on ARM64. Install the matching LiminSpace root module and reboot so that backend can
 claim the input path. Select an engine and its models, start live conversion,
 then open a supported recorder or call app. One eligible PCM16 input
 stream is converted at a time; Android can distribute that stream to multiple
@@ -67,7 +67,7 @@ unmodified microphone audio.
 ## Cellular calls
 
 SIM calls use a vendor audio path to the modem that is separate from ordinary
-app recording. The [`avcrtd`](../ksu-module/src/main/cpp/daemon) service selects
+app recording. The [`liminspaced`](../ksu-module/src/main/cpp/daemon) service selects
 a compatible uplink based on the active call route and available kernel and
 vendor interfaces. It prefers the legacy backend when that route qualifies.
 
@@ -77,10 +77,10 @@ vendor interfaces. It prefers the legacy backend when that route qualifies.
 | **AudioReach / AGM, built-in microphone** | Uses a compatible VA (voice activation) capture path and submits processed PCM through a private AGM `Incall_Music` stream. | An observable call route and a time-limited LPASS codec TX mute lease. |
 | **AudioReach / AGM, USB-C headset** | Uses a private, non-tunneled AGM capture graph and a private `Incall_Music` uplink. Requires compatible vendor AGM/ACDB graph definitions. | SPF interfaces to observe the call route, lease the stock USB uplink cutoff, and verify capture cleanup. |
 
-On AGM routes, AVCRT waits for fresh processed audio and an uplink buffer
+On AGM routes, LiminSpace waits for fresh processed audio and an uplink buffer
 completion before requesting the stock microphone cutoff. A buffer completion
 does not prove what the other caller heard. If the route or microphone privacy
-state becomes unsuitable, AVCRT stops processing and attempts to restore the
+state becomes unsuitable, LiminSpace stops processing and attempts to restore the
 stock route. It will not reopen a route after an unverified rollback. The kernel
 lease is a fallback if the worker cannot release it. The original microphone
 can still be audible at startup or during a route change; Android's microphone
@@ -90,7 +90,7 @@ mute and privacy controls are not intended to be bypassed.
 
 Kernel patches expose route, mute, or recovery controls; they do not perform
 voice effects themselves. Use source patches that match the device's kernel
-and firmware. The [OnePlus Nord patch repository](https://github.com/Kukumba-777/avcrt-avicii-kernel-patches)
+and firmware. The [OnePlus Nord patch repository](https://github.com/Kukumba-777/avcrt_kernel_patches/tree/master/avicii-oneplus-nord-1)
 documents the legacy controls. For Poco F6, the LPASS and SPF patches target the
 Linux 6.1 **vendor audio modules tree**, not the main kernel source tree. The app
 and module build do not compile or install these kernel patches.

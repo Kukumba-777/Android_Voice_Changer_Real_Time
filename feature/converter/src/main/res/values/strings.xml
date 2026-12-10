@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="converter_title">AI Voice</string>
+    <string name="converter_title">AI Functions</string>
+    <string name="converter_tab_voice">Voice</string>
+    <string name="converter_tab_video">Video</string>
+    <string name="converter_hero_title">Live voice conversion</string>
+    <string name="converter_hero_desc">Speak once — every supported app hears the new voice.</string>
+    <string name="converter_models_subtitle">Pick an engine, encoder and voice</string>
+    <string name="converter_export_short">Export</string>
+    <string name="converter_lab_subtitle">Record a sample, convert it, compare and save</string>
+    <string name="converter_recording_hint">Recording… speak naturally and tap Stop when done.</string>
+    <string name="converter_pitch_short">Pitch</string>
+    <string name="converter_semitones">%1$d st</string>
+    <string name="converter_save_short">Save</string>
+    <string name="converter_live_ready">Ready. Start live conversion and open a supported app.</string>
+    <string name="converter_live_need_model">Choose a complete model set to go live.</string>
+    <string name="converter_video_title">Virtual camera</string>
+    <string name="converter_video_desc">Import a 2D or 3D avatar and animate it with on-device face tracking. Camera replacement requires root and an app selected in the LSPosed or Vector scope.</string>
+    <string name="converter_video_open_studio">Open avatar studio</string>
 
     <string name="converter_models_header">Models</string>
     <string name="converter_engine">Engine: %1$s</string>

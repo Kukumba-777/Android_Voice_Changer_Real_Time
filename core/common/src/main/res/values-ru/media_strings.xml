@@ -1,9 +1,11 @@
 <resources>
     <string name="error_media_file_type">Неподдерживаемый файл. Выберите модель ONNX, пакет RVC или поддерживаемый аудиофайл для своей папки.</string>
     <string name="error_media_exists">Файл с таким именем уже есть.</string>
+    <string name="error_media_missing">Файл больше не существует. Обновите папку.</string>
+    <string name="error_media_io">Не удалось получить доступ к папке медиатеки. Проверьте свободное место и разрешения.</string>
     <string name="error_media_too_large">Файл слишком большой для импорта.</string>
     <string name="error_sound_storage">Не удалось сохранить временный аудиофайл. Проверьте свободное место.</string>
     <string name="error_sound_decode">Не удалось декодировать аудиофайл.</string>
-    <string name="error_sound_engine_off">Включите AVCRT, чтобы проигрывать клипы в поток микрофона.</string>
-    <string name="error_sound_module">Обновите модуль AVCRT и перезагрузите устройство, чтобы проигрывать звуки.</string>
+    <string name="error_sound_engine_off">Включите LiminSpace, чтобы проигрывать клипы в поток микрофона.</string>
+    <string name="error_sound_module">Обновите модуль LiminSpace и перезагрузите устройство, чтобы проигрывать звуки.</string>
 </resources>

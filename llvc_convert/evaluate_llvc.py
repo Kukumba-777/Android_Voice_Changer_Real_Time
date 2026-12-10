@@ -17,7 +17,7 @@ class Stream:
     def __init__(self, path, threads):
         self.session = cpu_session(path, threads)
         meta = self.session.get_modelmeta().custom_metadata_map
-        if meta.get("avcrt_format") != "llvc-stream-v1":
+        if meta.get("liminspace_format") != "llvc-stream-v1":
             raise ValueError(f"Unsupported LLVC graph: {path}")
         self.rate = int(meta["sample_rate"])
         self.left = int(meta["left_samples"])

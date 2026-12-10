@@ -16,6 +16,25 @@
     <string name="settings_locale_en">English</string>
     <string name="settings_locale_ru">Русский</string>
 
+    <string name="settings_section_module">Модуль LiminSpace</string>
+    <string name="settings_module_title">Состояние модуля</string>
+    <string name="settings_module_id">ID модуля</string>
+    <string name="settings_module_checking">Проверяем…</string>
+    <string name="settings_module_missing">Не установлен</string>
+    <string name="settings_module_reboot_required">Установлен · нужна перезагрузка</string>
+    <string name="settings_module_active">Установлен и активен</string>
+    <string name="settings_module_zygisk">Установлен · служба не обнаружена</string>
+    <string name="settings_module_disabled">Отключён в менеджере root</string>
+    <string name="settings_module_service_not_started">Служба не запускалась в этой загрузке</string>
+    <string name="settings_module_early_boot">Только ранняя загрузка; поздней службы нет</string>
+    <string name="settings_module_service_not_running">Служба запускалась, но daemon не работает</string>
+    <string name="settings_module_unknown">Состояние недоступно</string>
+    <string name="settings_module_install">Установить модуль</string>
+    <string name="settings_module_install_cellular">Только сотовые</string>
+    <string name="settings_module_reinstall">Переустановить модуль</string>
+    <string name="settings_module_reboot">Перезагрузить</string>
+    <string name="settings_module_refresh">Проверить снова</string>
+
     <string name="settings_section_engine">Голосовой движок</string>
     <string name="settings_engine_enabled_title">Включать при запуске</string>
     <string name="settings_engine_enabled_subtitle">Автоматически запускать изменение голоса при открытии приложения.</string>
@@ -25,7 +44,11 @@
     <string name="settings_experimental_subtitle">Открывает продвинутые эффекты (спектральные, авто-тюн, гармонайзер) в редакторе пресета. Они добавляют задержку (слышно на звонках) и могут искажать звук — на свой риск.</string>
 
     <string name="settings_section_root">Система</string>
-    <string name="settings_root_title">Root</string>
+    <string name="settings_root_title">Root-доступ</string>
+    <string name="settings_root_checking">Проверяем…</string>
+    <string name="settings_root_unavailable">Недоступен</string>
+    <string name="settings_root_denied">Отклонён</string>
+    <string name="settings_root_granted">Получен · %1$s</string>
 
     <string name="settings_section_about">О приложении</string>
     <string name="settings_about_version">Версия</string>

@@ -43,7 +43,7 @@ _deps/
 build-artifacts.sha256
 
 # Bundled module artifacts (generated at build time)
-app/src/main/assets/avcrt-module.zip
+app/src/main/assets/liminspace-module.zip
 ksu-module/build/
 
 # Local model tooling checkouts and generated outputs. Use /artifacts/ for
@@ -75,7 +75,7 @@ ksu-module/build/
 *.tgz
 *.partial
 events.out.tfevents.*
-
+/samples
 # Python caches and local environments
 __pycache__/
 *.py[cod]
@@ -89,10 +89,10 @@ venv/
 /ksu-module/src/test/
 /ksu-module/src/source-rom/
 /ksu-module/src/stagefright-probe/
-/ksu-module/src/main/cpp/daemon/avcrt_agm_*_lab_main.cpp
-/ksu-module/src/main/cpp/daemon/avcrt_agm_loopback.h
-/ksu-module/src/main/cpp/daemon/avcrt_agm_overlap.h
-/ksu-module/src/main/cpp/daemon/avcrt_live_pcm.h
+/ksu-module/src/main/cpp/daemon/liminspace_agm_*_lab_main.cpp
+/ksu-module/src/main/cpp/daemon/liminspace_agm_loopback.h
+/ksu-module/src/main/cpp/daemon/liminspace_agm_overlap.h
+/ksu-module/src/main/cpp/daemon/liminspace_live_pcm.h
 
 # Generated native/Java artifacts (keep source and checked-in wrapper JARs).
 *.class

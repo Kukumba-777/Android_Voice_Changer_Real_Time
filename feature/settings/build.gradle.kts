@@ -1,9 +1,9 @@
 plugins {
-    alias(libs.plugins.avcrt.android.feature)
+    alias(libs.plugins.liminspace.android.feature)
 }
 
 android {
-    namespace = "dev.avcrt.feature.settings"
+    namespace = "dev.liminspace.feature.settings"
 }
 
 dependencies {

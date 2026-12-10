@@ -1,4 +1,4 @@
-# RVC models for AVCRT
+# RVC models for LiminSpace
 
 In **AI Voice**, import local `.onnx` or `.rvcpack` files or download them from direct HTTPS links.
 Select an ONNX ContentVec encoder and a pitch-conditioned RVC voice. RVC v1 needs
@@ -9,7 +9,7 @@ its output. YIN provides pitch; there is no separate pitch model to download.
 
 ## Setup
 
-Run the commands from the AVCRT repository root. Use Linux, Git, and Python 3.13.
+Run the commands from the LiminSpace repository root. Use Linux, Git, and Python 3.13.
 If the [LLVC environment](../llvc_convert/README.md#setup-and-export-an-existing-checkpoint)
 is already active, use it and skip the environment setup below. The RVC source
 checkout is also used by the LLVC pair renderer.

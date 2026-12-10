@@ -3,7 +3,7 @@
     <string name="rvc_live_stop">Stop</string>
     <string name="rvc_live_backend_missing">Live voice conversion needs an active, compatible AudioFlinger capture module.</string>
     <string name="rvc_live_transport_failed">Could not prepare the system audio link through root.</string>
-    <string name="rvc_live_transport_denied">The app could not open the system audio link. Check the AVCRT module permissions.</string>
+    <string name="rvc_live_transport_denied">The app could not open the system audio link. Check the LiminSpace module permissions.</string>
     <string name="rvc_live_transport_timeout">AudioFlinger did not connect to the system audio link in time.</string>
     <string name="rvc_live_start_failed">Could not start live voice conversion.</string>
     <string name="rvc_live_incompatible">This ONNX export supports recordings only. Re-export it for live use.</string>

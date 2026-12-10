@@ -1,14 +1,14 @@
-# MeanVC2 in AVCRT
+# MeanVC2 in LiminSpace
 
 [Back to the project overview](../README.md)
 
 ## Create or import a voice
 
-1. Open **AI Voice → Engine → MeanVC2 → Create voice from WAV**.
+1. Open **AI Functions → Engine → MeanVC2 → Create voice from WAV**.
 2. Pick a mono or stereo PCM16 WAV with 2–10 seconds of clean speech in the
    target voice. Avoid music, effects, and other speakers. If the recording is
    longer, the app uses only the first 10 seconds.
-3. The first setup downloads about 460 MB of model weights. AVCRT processes the
+3. The first setup downloads about 460 MB of model weights. LiminSpace processes the
    WAV on the device and saves the voice as a `.meanvc2pack`. The reference
    recording is never uploaded, and the downloaded weights are reused when you
    create another voice.
@@ -23,7 +23,7 @@ RVC checkpoints, or `.llvc.onnx` files.
 ## Convert a recording or use the system microphone
 
 Select a voice and tap **Record → Stop → Convert → Result** to hear it. For
-live conversion, install the AVCRT root module with compatible
+live conversion, install the LiminSpace root module with compatible
 [AudioFlinger capture](architecture.md#system-microphone-voice-conversion) and
 reboot. Tap **Start live** under **System microphone · MeanVC2**, then start a
 new recording in a supported app.
@@ -42,7 +42,7 @@ new recording in a supported app.
 
 ## Model and licenses
 
-AVCRT uses the **120+40 ms** variant of [MeanVC2](https://github.com/ASLP-lab/MeanVC2)
+LiminSpace uses the **120+40 ms** variant of [MeanVC2](https://github.com/ASLP-lab/MeanVC2)
 from [kiarina's streaming ONNX export](https://huggingface.co/kiarina/MeanVC2-ONNX/tree/2db97430c6e315a819daa30e255e14615205a3d1).
 The speech encoder, DiT, and vocoder use INT8 weights and run on the CPU. The
 model takes 160 ms input blocks and synthesizes audio at 16 kHz. Live mode

@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
-    alias(libs.plugins.avcrt.android.hilt)
+    alias(libs.plugins.liminspace.android.library)
+    alias(libs.plugins.liminspace.android.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "dev.avcrt.core.common"
+    namespace = "dev.liminspace.core.common"
     buildFeatures { buildConfig = true }
     defaultConfig {
         buildConfigField("String", "MODULE_ID", "\"${libs.versions.moduleId.get()}\"")

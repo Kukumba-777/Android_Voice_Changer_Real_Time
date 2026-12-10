@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- AAPT2 only accepts <adaptive-icon> XML in a -v26 (or newer) resource folder, even though
+         this app's minSdk is 30. Moving these files into mipmap-anydpi makes the launcher icon
+         disappear at link time, so keep the qualifier and suppress the false positive here. -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

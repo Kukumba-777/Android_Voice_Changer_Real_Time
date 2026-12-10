@@ -1,4 +1,4 @@
-# Build AVCRT from source
+# Build LiminSpace from source
 
 [Back to the project overview](../README.md)
 
@@ -21,18 +21,18 @@ the repository root:
 
 On Linux, if the required SDK components are not installed yet, set
 `ANDROID_HOME` to your SDK directory, install the Android command-line tools,
-and run [`build_avcrtd.sh`](../build_avcrtd.sh). The script uses `sdkmanager` to
+and run [`build_liminspaced.sh`](../build_liminspaced.sh). The script uses `sdkmanager` to
 install the required components and then builds the same debug APK.
 
 ```sh
-./build_avcrtd.sh
+./build_liminspaced.sh
 ```
 
 | Output | Contents |
 | --- | --- |
 | `app/build/outputs/apk/debug/app-debug.apk` | Debug Android app with both module ZIPs embedded. |
-| `ksu-module/build/outputs/avcrt-module.zip` | Regular root module with app-capture backends and the cellular daemon. |
-| `ksu-module/build/outputs/avcrt-module-cellular.zip` | Cellular-only variant without Zygisk or shared AudioFlinger capture. |
+| `ksu-module/build/outputs/liminspace-module.zip` | Regular root module with app-capture backends and the cellular daemon. |
+| `ksu-module/build/outputs/liminspace-module-cellular.zip` | Cellular-only variant without Zygisk or shared AudioFlinger capture. |
 
 The packaged native module is ARM64. Gradle builds it from source through the
 Android NDK and CMake. App and module versions are defined in the version catalog;

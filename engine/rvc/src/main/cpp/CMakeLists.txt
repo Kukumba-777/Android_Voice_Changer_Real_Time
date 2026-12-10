@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 # SoundTouch reads the top-level CMAKE_PROJECT_VERSION even when used as a subproject.
-project(avcrt_rvc_bridge VERSION 1.0 LANGUAGES CXX)
+project(liminspace_rvc_bridge VERSION 1.0 LANGUAGES CXX)
 
 # Use the same SoundTouch revision as the capture module. Keep it a separate
 # shared library so the app's DSP dependency can be replaced independently.
@@ -15,10 +15,10 @@ FetchContent_MakeAvailable(soundtouch)
 # Android packages the unversioned .so name.
 set_target_properties(SoundTouch PROPERTIES VERSION "" SOVERSION "")
 
-add_library(avcrt_rvc_bridge SHARED live_bridge.cpp rvc_dsp.cpp pitch_shift.cpp)
+add_library(liminspace_rvc_bridge SHARED live_bridge.cpp rvc_dsp.cpp pitch_shift.cpp)
 # Keep the ARM DSP loops optimized in debug APKs used for on-device profiling.
 set_source_files_properties(rvc_dsp.cpp PROPERTIES COMPILE_OPTIONS "$<$<CONFIG:Debug>:-O2>")
-target_link_libraries(avcrt_rvc_bridge PRIVATE SoundTouch)
-target_compile_features(avcrt_rvc_bridge PRIVATE cxx_std_17)
-target_include_directories(avcrt_rvc_bridge PRIVATE "${AVCRT_CAPTURE_HEADERS}")
-target_compile_options(avcrt_rvc_bridge PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(liminspace_rvc_bridge PRIVATE SoundTouch)
+target_compile_features(liminspace_rvc_bridge PRIVATE cxx_std_17)
+target_include_directories(liminspace_rvc_bridge PRIVATE "${LIMINSPACE_CAPTURE_HEADERS}")
+target_compile_options(liminspace_rvc_bridge PRIVATE -Wall -Wextra -Werror)

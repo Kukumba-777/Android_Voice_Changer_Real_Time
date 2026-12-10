@@ -16,6 +16,25 @@
     <string name="settings_locale_en">English</string>
     <string name="settings_locale_ru">Русский</string>
 
+    <string name="settings_section_module">LiminSpace module</string>
+    <string name="settings_module_title">Module status</string>
+    <string name="settings_module_id">Module ID</string>
+    <string name="settings_module_checking">Checking…</string>
+    <string name="settings_module_missing">Not installed</string>
+    <string name="settings_module_reboot_required">Installed · reboot required</string>
+    <string name="settings_module_active">Installed and active</string>
+    <string name="settings_module_zygisk">Installed · service not observed</string>
+    <string name="settings_module_disabled">Disabled in the root manager</string>
+    <string name="settings_module_service_not_started">Service did not start this boot</string>
+    <string name="settings_module_early_boot">Early boot only; late service missing</string>
+    <string name="settings_module_service_not_running">Service ran but the daemon is not running</string>
+    <string name="settings_module_unknown">Status unavailable</string>
+    <string name="settings_module_install">Install module</string>
+    <string name="settings_module_install_cellular">Install cellular-only</string>
+    <string name="settings_module_reinstall">Reinstall module</string>
+    <string name="settings_module_reboot">Reboot</string>
+    <string name="settings_module_refresh">Check again</string>
+
     <string name="settings_section_engine">Voice engine</string>
     <string name="settings_engine_enabled_title">Auto-enable on launch</string>
     <string name="settings_engine_enabled_subtitle">Start the voice changer automatically when the app opens.</string>
@@ -25,7 +44,11 @@
     <string name="settings_experimental_subtitle">Unlocks advanced effects (spectral, auto-tune, harmonizer) in the custom-preset editor. They add latency (audible on calls) and can distort — use at your own risk.</string>
 
     <string name="settings_section_root">System</string>
-    <string name="settings_root_title">Root provider</string>
+    <string name="settings_root_title">Root access</string>
+    <string name="settings_root_checking">Checking…</string>
+    <string name="settings_root_unavailable">Unavailable</string>
+    <string name="settings_root_denied">Denied</string>
+    <string name="settings_root_granted">Granted · %1$s</string>
 
     <string name="settings_section_about">About</string>
     <string name="settings_about_version">Version</string>

@@ -1,9 +1,9 @@
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.avcrt.android.application)
-    alias(libs.plugins.avcrt.android.compose)
-    alias(libs.plugins.avcrt.android.hilt)
+    alias(libs.plugins.liminspace.android.application)
+    alias(libs.plugins.liminspace.android.compose)
+    alias(libs.plugins.liminspace.android.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -11,10 +11,10 @@ val keystorePropsFile = rootProject.file("keystore.properties")
 val hasKeystore = keystorePropsFile.exists()
 
 android {
-    namespace = "dev.avcrt.app"
+    namespace = "dev.liminspace.app"
 
     defaultConfig {
-        applicationId = "dev.avcrt.app"
+        applicationId = "limin.space.app"
 
         // Resources merge in from every feature module. Keep only the locales we actually ship.
         resourceConfigurations += listOf("en", "ru")
@@ -54,6 +54,13 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    bundle {
+        language {
+            // The floating studio rebuilds its Configuration for per-app and system locales at
+            // runtime, so Play must not strip either shipped language from the base APK.
+            enableSplit = false
+        }
+    }
     // FastRPC needs a real filesystem path to the packaged Hexagon skeletons.
     packaging.jniLibs.useLegacyPackaging = true
     packaging.jniLibs.keepDebugSymbols += "**/libQnnHtp*Skel.so"
@@ -75,10 +82,13 @@ dependencies {
     implementation(project(":feature:logs"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:files"))
+    implementation(project(":feature:studio"))
 
     implementation(project(":engine:api"))
     implementation(project(":engine:hal"))
     implementation(project(":engine:rvc"))
+    implementation(project(":engine:avatar"))
+    implementation(project(":engine:vcam"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

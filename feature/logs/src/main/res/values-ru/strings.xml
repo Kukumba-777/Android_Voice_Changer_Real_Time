@@ -8,7 +8,7 @@
     <string name="logs_clear">Очистить</string>
     <string name="logs_share">Поделиться</string>
     <string name="logs_empty">Записей в логе пока нет.</string>
-    <string name="logs_share_subject">Логи AVCRT</string>
+    <string name="logs_share_subject">Логи LiminSpace</string>
     <string name="logs_run_diagnostics">Запустить диагностику</string>
     <string name="logs_source_app">Приложение</string>
     <string name="logs_source_daemon">Daemon</string>

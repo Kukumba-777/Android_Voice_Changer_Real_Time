@@ -5,6 +5,9 @@
     <!-- Audio capture / control. The actual system-wide audio modification happens
          in the KernelSU module; the app just orchestrates and previews. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -19,7 +22,7 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <application
-        android:name=".AvcrtApplication"
+        android:name=".LiminSpaceApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -27,7 +30,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AVCRT.Splash"
+        android:theme="@style/Theme.LiminSpace.Splash"
         tools:targetApi="34">
 
         <activity
@@ -35,12 +38,44 @@
             android:exported="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|locale|layoutDirection|uiMode"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.AVCRT.Splash">
+            android:theme="@style/Theme.LiminSpace.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Shares and opens managed media from the app-private library. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Virtual camera renderer. The LSPosed hook in third-party apps binds to this
+             exported service; authentication uses the liminspace.vcam.token system property. -->
+        <service
+            android:name=".vcam.VcamHostService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.liminspace.vcam.BIND" />
+            </intent-filter>
+        </service>
+
+        <!-- LSPosed module metadata. The entry point is listed in assets/xposed_init. -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="LiminSpace virtual camera: replaces the camera image with a tracked 2D/3D avatar in any app." />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
 
         <!-- Floating quick-controls overlay. specialUse FGS: it just hosts a draggable control
              bubble over other apps (the actual audio work is in the native module). -->

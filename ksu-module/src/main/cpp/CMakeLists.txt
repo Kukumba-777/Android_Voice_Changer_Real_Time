@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(avcrtfx LANGUAGES C CXX)
+project(liminspacefx LANGUAGES C CXX)
 
 include(CTest)
 
@@ -10,25 +10,33 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Offline tests configure without the NDK, device access or fetching dependencies.
 if(NOT ANDROID)
     if(BUILD_TESTING)
-        function(avcrt_host_test name source)
+        function(liminspace_host_test name source)
             add_executable(${name} "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/${source}")
             target_include_directories(${name} PRIVATE daemon src)
             target_compile_options(${name} PRIVATE -Wall -Wextra -Werror -UNDEBUG)
             add_test(NAME ${name} COMMAND ${name})
         endfunction()
-        avcrt_host_test(cellular_backend_fail_safe cellular_backend_test.cpp)
-        avcrt_host_test(agm_path_reply agm_path_test.cpp)
-        avcrt_host_test(soundboard_mix soundboard_test.cpp)
-        avcrt_host_test(rvc_capture_transport rvc_capture_test.cpp)
-        set(AVCRT_HOST_SOUNDTOUCH_SOURCE_DIR "" CACHE PATH "Local SoundTouch 2.3.3 source for the host Engine test")
-        if(AVCRT_HOST_SOUNDTOUCH_SOURCE_DIR)
+        liminspace_host_test(cellular_backend_fail_safe cellular_backend_test.cpp)
+        liminspace_host_test(agm_path_reply agm_path_test.cpp)
+        liminspace_host_test(soundboard_mix soundboard_test.cpp)
+        liminspace_host_test(rvc_capture_transport rvc_capture_test.cpp)
+        add_executable(camera_process_inventory
+                "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/camera_probe_test.cpp"
+                camera/liminspace_camera_probe.cpp
+        )
+        target_include_directories(camera_process_inventory PRIVATE camera)
+        target_compile_definitions(camera_process_inventory PRIVATE LIMINSPACE_CAMERA_PROBE_NO_MAIN=1)
+        target_compile_options(camera_process_inventory PRIVATE -Wall -Wextra -Werror -UNDEBUG)
+        add_test(NAME camera_process_inventory COMMAND camera_process_inventory)
+        set(LIMINSPACE_HOST_SOUNDTOUCH_SOURCE_DIR "" CACHE PATH "Local SoundTouch 2.3.3 source for the host Engine test")
+        if(LIMINSPACE_HOST_SOUNDTOUCH_SOURCE_DIR)
             find_package(Threads REQUIRED)
             set(SOUNDSTRETCH OFF)
             set(INTEGER_SAMPLES OFF)
-            add_subdirectory("${AVCRT_HOST_SOUNDTOUCH_SOURCE_DIR}" soundtouch EXCLUDE_FROM_ALL)
-            avcrt_host_test(cellular_engine cellular_engine_test.cpp)
-            target_sources(cellular_engine PRIVATE src/avcrt_engine.cpp)
-            target_compile_definitions(cellular_engine PRIVATE AVCRT_HOST_LOCAL_SOUNDBOARD=1)
+            add_subdirectory("${LIMINSPACE_HOST_SOUNDTOUCH_SOURCE_DIR}" soundtouch EXCLUDE_FROM_ALL)
+            liminspace_host_test(cellular_engine cellular_engine_test.cpp)
+            target_sources(cellular_engine PRIVATE src/liminspace_engine.cpp)
+            target_compile_definitions(cellular_engine PRIVATE LIMINSPACE_HOST_LOCAL_SOUNDBOARD=1)
             target_link_libraries(cellular_engine PRIVATE SoundTouch Threads::Threads)
         endif()
     endif()
@@ -94,26 +102,26 @@ target_include_directories(tinyalsa PUBLIC ${tinyalsa_SOURCE_DIR}/include)
 target_compile_options(tinyalsa PRIVATE -Wno-macro-redefined -Wno-unused-parameter)
 
 # -------------------------------------------------------------------
-# libavcrtfx.so — the Android Audio Effect implementation.
+# libliminspacefx.so — the Android Audio Effect implementation.
 # -------------------------------------------------------------------
-add_library(avcrtfx SHARED
-        src/avcrt_effect.cpp
-        src/avcrt_engine.cpp
-        src/avcrt_config.cpp
-        src/avcrt_log.cpp
+add_library(liminspacefx SHARED
+        src/liminspace_effect.cpp
+        src/liminspace_engine.cpp
+        src/liminspace_config.cpp
+        src/liminspace_log.cpp
 )
 
-target_include_directories(avcrtfx PRIVATE
+target_include_directories(liminspacefx PRIVATE
         src
 )
 
-target_link_libraries(avcrtfx PRIVATE
+target_link_libraries(liminspacefx PRIVATE
         log
         SoundTouch
         nlohmann_json::nlohmann_json
 )
 
-target_compile_options(avcrtfx PRIVATE
+target_compile_options(liminspacefx PRIVATE
         -Wall -Wextra -Wno-unused-parameter -fvisibility=hidden
 )
 
@@ -122,8 +130,8 @@ target_compile_options(avcrtfx PRIVATE
 # pass cleanly — a non-CFI effect lib is valid. (A whole session was lost trying to satisfy CFI
 # from our side — hand-rolled/compiler __cfi_check, recover, generalize-pointers, static-libsan —
 # all dead ends, because the real crash was use-after-unload, not a CFI type-id mismatch.)
-target_link_options(avcrtfx PRIVATE
-        "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/avcrtfx.version"
+target_link_options(liminspacefx PRIVATE
+        "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/liminspacefx.version"
         # Keep the .so permanently mapped. The effects factory dlopen's us to read the descriptor,
         # then dlclose's us; bionic AddInvalid's the unloaded pages (kInvalid), and a later
         # createEffect through a stale get_descriptor pointer SIGABRTs the audio HAL
@@ -133,81 +141,89 @@ target_link_options(avcrtfx PRIVATE
 )
 
 # -------------------------------------------------------------------
-# avcrtd — cellular voice-changer daemon (the clean-replace service).
+# liminspaced — cellular voice-changer daemon (the clean-replace service).
 # Self-contained native executable shipped in the KSU module's bin/ and launched
 # by service.sh. Needs the patched kernel ("AVCRT Dec Mute" tx-macro kcontrol).
 # -------------------------------------------------------------------
-add_executable(avcrtd
-        daemon/avcrtd.cpp
-        daemon/avcrt_agm.cpp
-        src/avcrt_engine.cpp
-        src/avcrt_config.cpp
-        src/avcrt_log.cpp
+add_executable(liminspaced
+        daemon/liminspaced.cpp
+        daemon/liminspace_agm.cpp
+        src/liminspace_engine.cpp
+        src/liminspace_config.cpp
+        src/liminspace_log.cpp
 )
-target_include_directories(avcrtd PRIVATE src)
-target_link_libraries(avcrtd PRIVATE
+target_include_directories(liminspaced PRIVATE src)
+target_link_libraries(liminspaced PRIVATE
         dl
         log
         SoundTouch
         nlohmann_json::nlohmann_json
         tinyalsa
 )
-target_compile_options(avcrtd PRIVATE
+target_compile_options(liminspaced PRIVATE
         -Wall -Wextra -Wno-unused-parameter -O2
 )
 # Static C++ runtime so the binary is self-contained in /data/adb/modules.
-target_link_options(avcrtd PRIVATE -static-libstdc++)
+target_link_options(liminspaced PRIVATE -static-libstdc++)
 
 # -------------------------------------------------------------------
-# libzygisk_avcrt.so — Zygisk module for system-wide app voice change.
+# libzygisk_liminspace.so — Zygisk module for system-wide app voice change.
 # This payload is built for ARM64 app processes. It combines JNI hooks with
 # optional native entry-point hooks implemented by the AArch64 hooker.
 # -------------------------------------------------------------------
 if(ANDROID_ABI STREQUAL "arm64-v8a")
+    # Root-side process inventory. This executable can inspect init-owned provider
+    # processes that do not inherit the app-process Zygisk payload.
+    add_executable(liminspace_camera_probe camera/liminspace_camera_probe.cpp)
+    target_include_directories(liminspace_camera_probe PRIVATE camera)
+    target_link_libraries(liminspace_camera_probe PRIVATE log)
+    target_compile_options(liminspace_camera_probe PRIVATE -Wall -Wextra -Wno-unused-parameter -O2)
+    target_link_options(liminspace_camera_probe PRIVATE -static-libstdc++)
+
     # Keep the capture backends self-contained; no external hook dependency.
-    add_library(zygisk_avcrt SHARED
-            zygisk/zygisk_avcrt.cpp
-            zygisk/avcrt_recorder.cpp
-            zygisk/avcrt_direct_aac.cpp
-            src/avcrt_engine.cpp
-            src/avcrt_log.cpp
+    add_library(zygisk_liminspace SHARED
+            zygisk/zygisk_liminspace.cpp
+            zygisk/liminspace_recorder.cpp
+            zygisk/liminspace_direct_aac.cpp
+            src/liminspace_engine.cpp
+            src/liminspace_log.cpp
     )
-    target_include_directories(zygisk_avcrt PRIVATE src zygisk afhook)
-    target_link_libraries(zygisk_avcrt PRIVATE
+    target_include_directories(zygisk_liminspace PRIVATE src zygisk afhook)
+    target_link_libraries(zygisk_liminspace PRIVATE
             log
             mediandk
             SoundTouch
     )
-    target_compile_options(zygisk_avcrt PRIVATE
+    target_compile_options(zygisk_liminspace PRIVATE
             -Wall -Wextra -Wno-unused-parameter -O2 -fPIC -fvisibility=hidden
     )
     # Keep the verified 4 KiB artifact format. A prior 16 KiB-aligned build did
     # not load with the tested Zygisk loader; alignment alone does not prove
     # compatibility. Qualify a flexible-page build with actual loaders first.
-    target_link_options(zygisk_avcrt PRIVATE -static-libstdc++)
+    target_link_options(zygisk_liminspace PRIVATE -static-libstdc++)
 
     # ---------------------------------------------------------------
-    # libavcrt_afhook.so — shared AudioFlinger capture backend. avcrtd loads it into
+    # libliminspace_afhook.so — shared AudioFlinger capture backend. liminspaced loads it into
     # audioserver, where it resolves AudioStreamIn::read at runtime and processes supported
     # PCM through the shared engine. Capture paths that bypass this entry are not covered.
     # ---------------------------------------------------------------
-    add_library(avcrt_afhook SHARED
-            afhook/avcrt_afhook.cpp
-            src/avcrt_engine.cpp
-            src/avcrt_log.cpp
+    add_library(liminspace_afhook SHARED
+            afhook/liminspace_afhook.cpp
+            src/liminspace_engine.cpp
+            src/liminspace_log.cpp
     )
-    target_include_directories(avcrt_afhook PRIVATE src zygisk afhook)
-    target_link_libraries(avcrt_afhook PRIVATE log SoundTouch)
-    target_compile_options(avcrt_afhook PRIVATE
+    target_include_directories(liminspace_afhook PRIVATE src zygisk afhook)
+    target_link_libraries(liminspace_afhook PRIVATE log SoundTouch)
+    target_compile_options(liminspace_afhook PRIVATE
             -Wall -Wextra -Wno-unused-parameter -O2 -fPIC -fvisibility=hidden -mbranch-protection=bti
     )
     # nodelete: the hook + its trampolines live in this .so for the audioserver lifetime.
-    target_link_options(avcrt_afhook PRIVATE -static-libstdc++ -Wl,-z,nodelete)
+    target_link_options(liminspace_afhook PRIVATE -static-libstdc++ -Wl,-z,nodelete)
 
-    # avcrt_inject — tiny root ptrace remote-dlopen helper. avcrtd forks it to load the afhook .so
+    # liminspace_inject — tiny root ptrace remote-dlopen helper. liminspaced forks it to load the afhook .so
     # into audioserver (isolated in a child so a ptrace glitch can't take down the daemon).
-    add_executable(avcrt_inject afhook/avcrt_inject.cpp)
-    target_compile_options(avcrt_inject PRIVATE -O2)
-    target_link_libraries(avcrt_inject PRIVATE dl)
-    target_link_options(avcrt_inject PRIVATE -static-libstdc++)
+    add_executable(liminspace_inject afhook/liminspace_inject.cpp)
+    target_compile_options(liminspace_inject PRIVATE -O2)
+    target_link_libraries(liminspace_inject PRIVATE dl)
+    target_link_options(liminspace_inject PRIVATE -static-libstdc++)
 endif()

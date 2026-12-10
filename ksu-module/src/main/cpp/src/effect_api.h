@@ -4,7 +4,7 @@
 // and `hardware/audio_effect.h` so we can build against NDK without dragging in the
 // full AOSP source tree. License of the underlying definitions: Apache-2.0.
 //
-// Keep this header tiny — only the symbols `avcrt_effect.cpp` actually uses.
+// Keep this header tiny — only the symbols `liminspace_effect.cpp` actually uses.
 
 #pragma once
 

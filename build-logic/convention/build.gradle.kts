@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "dev.avcrt.buildlogic"
+group = "dev.liminspace.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -32,27 +32,27 @@ fun org.gradle.api.provider.Provider<org.gradle.plugin.use.PluginDependency>.toD
 gradlePlugin {
     plugins {
         register("androidApplication") {
-            id = "avcrt.android.application"
+            id = "liminspace.android.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
-            id = "avcrt.android.library"
+            id = "liminspace.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidFeature") {
-            id = "avcrt.android.feature"
+            id = "liminspace.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("androidCompose") {
-            id = "avcrt.android.compose"
+            id = "liminspace.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
         }
         register("androidHilt") {
-            id = "avcrt.android.hilt"
+            id = "liminspace.android.hilt"
             implementationClass = "AndroidHiltConventionPlugin"
         }
         register("kotlinLibrary") {
-            id = "avcrt.kotlin.library"
+            id = "liminspace.kotlin.library"
             implementationClass = "KotlinLibraryConventionPlugin"
         }
     }

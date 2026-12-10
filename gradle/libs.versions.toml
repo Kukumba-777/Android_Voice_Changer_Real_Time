@@ -18,12 +18,12 @@ versionCode = "6"
 versionName = "0.4.0"
 
 # KSU module identity (also written into module.prop at build time)
-moduleId = "avcrt"
-moduleName = "AVCRT Voice Changer"
+moduleId = "liminspace"
+moduleName = "LiminSpace"
 moduleVersion = "0.5.0"
 moduleVersionCode = "18"
-moduleAuthor = "AVCRT"
-moduleDescription = "AI-powered real-time voice conversion with DSP effects for compatible app capture via Zygisk, with a separate device-dependent cellular backend."
+moduleAuthor = "LiminSpace"
+moduleDescription = "Real-time AI voice, audio and video transformation for rooted Android, with DSP effects, a floating studio overlay and modular on-device AI."
 
 # AndroidX
 androidxCore = "1.13.1"
@@ -58,6 +58,11 @@ libsu = "6.0.0"
 
 # ONNX Runtime (on-device AI voice conversion — Phase A RVC)
 onnxruntime = "1.24.3"
+
+# Avatar rendering / tracking
+mediapipe = "0.10.26.1"
+filament = "1.56.0"
+cameraX = "1.4.1"
 
 # Testing
 junit = "4.13.2"
@@ -113,6 +118,14 @@ libsu-io = { group = "com.github.topjohnwu.libsu", name = "io", version.ref = "l
 # ONNX Runtime (on-device AI voice conversion)
 onnxruntime-android-qnn = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android-qnn", version.ref = "onnxruntime" }
 
+# Avatar rendering / tracking
+mediapipe-tasks-vision = { group = "com.google.mediapipe", name = "tasks-vision", version.ref = "mediapipe" }
+filament-android = { group = "com.google.android.filament", name = "filament-android", version.ref = "filament" }
+gltfio-android = { group = "com.google.android.filament", name = "gltfio-android", version.ref = "filament" }
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "cameraX" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "cameraX" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "cameraX" }
+
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
@@ -129,12 +142,12 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 # Project-local convention plugins (defined in build-logic)
-avcrt-android-application = { id = "avcrt.android.application" }
-avcrt-android-library = { id = "avcrt.android.library" }
-avcrt-android-feature = { id = "avcrt.android.feature" }
-avcrt-android-compose = { id = "avcrt.android.compose" }
-avcrt-android-hilt = { id = "avcrt.android.hilt" }
-avcrt-kotlin-library = { id = "avcrt.kotlin.library" }
+liminspace-android-application = { id = "liminspace.android.application" }
+liminspace-android-library = { id = "liminspace.android.library" }
+liminspace-android-feature = { id = "liminspace.android.feature" }
+liminspace-android-compose = { id = "liminspace.android.compose" }
+liminspace-android-hilt = { id = "liminspace.android.hilt" }
+liminspace-kotlin-library = { id = "liminspace.kotlin.library" }
 
 [bundles]
 compose-ui = ["compose-ui", "compose-ui-graphics", "compose-ui-tooling-preview", "compose-material3", "compose-foundation", "compose-runtime", "compose-material-icons-extended"]

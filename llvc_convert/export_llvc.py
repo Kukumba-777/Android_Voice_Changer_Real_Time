@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a KoeAI LLVC checkpoint as a self-contained AVCRT streaming ONNX model."""
+"""Export a KoeAI LLVC checkpoint as a self-contained LiminSpace streaming ONNX model."""
 
 import argparse
 import json
@@ -129,7 +129,7 @@ def main():
     config = json.loads(args.config.read_text())
     sample_rate = config["data"]["sr"]
     if sample_rate not in (16000, 32000, 48000):
-        cli.error("AVCRT LLVC supports 16, 32 or 48 kHz checkpoints")
+        cli.error("LiminSpace LLVC supports 16, 32 or 48 kHz checkpoints")
     model = Net(**config["model_params"]).eval()
     model.load_state_dict(checkpoint["model"])
     n = model.L * model.dec_chunk_size * args.chunk_factor
@@ -162,7 +162,7 @@ def main():
         )
         graph = onnx.load(path)
         onnx.helper.set_model_props(graph, {
-            "avcrt_format": "llvc-stream-v1", "sample_rate": str(sample_rate),
+            "liminspace_format": "llvc-stream-v1", "sample_rate": str(sample_rate),
             "left_samples": str(left), "right_samples": str(right),
         })
         onnx.checker.check_model(graph)

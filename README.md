@@ -1,6 +1,6 @@
-# AVCRT — Android Voice Changer Real Time
+# LiminSpace — real-time AI voice, audio and video studio
 
-AVCRT changes the sound of your microphone in real time on rooted Android
+LiminSpace changes the sound of your microphone in real time on rooted Android
 devices. Use it to apply voice presets or mix soundboard clips into compatible
 recordings and calls. The Android app controls presets, effects, and playback;
 the KernelSU/Magisk module processes the audio. Processing runs on the device.
@@ -13,7 +13,8 @@ the KernelSU/Magisk module processes the audio. Processing runs on the device.
 | **App recordings and VoIP** | Works on supported microphone paths. Processed audio has been confirmed in saved recordings from Camera, Telegram, and Recorder. That does not guarantee support for every app version or VoIP call. |
 | **Soundboard** | Import clips and play them from the floating window. Audio is mixed into the microphone stream, not played through the phone speaker. |
 | **Cellular (SIM) calls** | Works on specific routes with matching kernel patches. Support depends on the call audio path, not just the phone model. |
-| **AI voice conversion (experimental)** | Choose [RVC](rvc_convert/README.md), [LLVC](docs/llvc.md), or [MeanVC2](docs/meanvc2.md) under **AI Voice**. The engines support recordings and the experimental [AudioFlinger live microphone path](docs/architecture.md#system-microphone-voice-conversion). |
+| **AI voice conversion (experimental)** | Choose [RVC](rvc_convert/README.md), [LLVC](docs/llvc.md), or [MeanVC2](docs/meanvc2.md) under **AI Functions**. The engines support recordings and the experimental [AudioFlinger live microphone path](docs/architecture.md#system-microphone-voice-conversion). |
+| **Virtual camera and avatars (experimental)** | Replace the camera image in LSPosed-scoped apps with a tracked 2D anime face, a 2D character, or a VRM/GLB model. Needs root, LSPosed, and Android 11+. See the [virtual camera guide](docs/virtual-camera.md). |
 
 ### AI voice conversion status
 
@@ -31,16 +32,16 @@ latency, buffering, unsupported formats, and device-dependent performance.
 
 | Device | Confirmed routes | Requirements |
 | --- | --- | --- |
-| **OnePlus Nord 1** (`avicii`) | Legacy cellular audio route | [AVCRT patches for the vendor Linux 4.19 kernel](https://github.com/Kukumba-777/avcrt_kernel_patches/tree/master/avicii-oneplus-nord-1). |
-| **Xiaomi Poco F6** (`peridot`) | Built-in handset microphone and USB-C headset microphone on compatible routes; experimental | [AVCRT patches for the vendor Linux 6.1 audio modules](https://github.com/Kukumba-777/avcrt_kernel_patches/tree/master/peridot-xiaomi-poco-f6) and compatible Qualcomm AudioReach/AGM firmware. |
+| **OnePlus Nord 1** (`avicii`) | Legacy cellular audio route | [LiminSpace patches for the vendor Linux 4.19 kernel](https://github.com/Kukumba-777/avcrt_kernel_patches/tree/master/avicii-oneplus-nord-1). |
+| **Xiaomi Poco F6** (`peridot`) | Built-in handset microphone and USB-C headset microphone on compatible routes; experimental | [LiminSpace patches for the vendor Linux 6.1 audio modules](https://github.com/Kukumba-777/avcrt_kernel_patches/tree/master/peridot-xiaomi-poco-f6) and compatible Qualcomm AudioReach/AGM firmware. |
 
 These are confirmed device and route combinations, not a model allowlist or a
 guarantee for every firmware, accessory, or speakerphone mode. Other devices can
 use the same backend if their kernel and audio stack expose the required
 interfaces. Ordinary app recording does not require the SIM-call patches.
-See the [AVCRT kernel patches repository](https://github.com/Kukumba-777/avcrt_kernel_patches)
+See the [LiminSpace kernel patches repository](https://github.com/Kukumba-777/avcrt_kernel_patches)
 for patch files and application instructions, and the
-[cellular routing overview](docs/architecture.md#cellular-calls) for how AVCRT uses them.
+[cellular routing overview](docs/architecture.md#cellular-calls) for how LiminSpace uses them.
 
 > **Experimental:** Modules and kernel patches can cause audio glitches, brief
 > returns to the original microphone, or loss of call audio. Keep a known-good
@@ -59,6 +60,15 @@ for patch files and application instructions, and the
 See the [user guide](docs/user-guide.md) for choosing a module, updating,
 backing up, and troubleshooting.
 
+> **Upgrading from AVCRT?** LiminSpace is a clean install. The application id
+> (`limin.space.app`) and root module id (`liminspace`) are new, so Android cannot
+> update an old AVCRT installation in place. Export a backup from AVCRT if you
+> want to keep presets and media, uninstall the old app, remove the old `avcrt`
+> module in KernelSU or Magisk, delete the leftover `/data/local/tmp/avcrt`,
+> `/data/adb/avcrt_*`, and `/data/avcrt_sound` paths, then reboot before
+> installing LiminSpace. If both modules stay installed, two audio hooks can
+> process the same microphone.
+
 ## Build from source
 
 Use JDK 17 and the Android SDK, NDK, and CMake versions specified in
@@ -76,13 +86,15 @@ artifact locations, and the SDK setup script.
 
 - [User guide](docs/user-guide.md) — installation, presets, soundboard, backups,
   and troubleshooting.
-- [How AVCRT works](docs/architecture.md) — DSP, Zygisk, shared AudioFlinger
+- [How LiminSpace works](docs/architecture.md) — DSP, Zygisk, shared AudioFlinger
   capture, cellular routing, and kernel patches.
 - [Build guide](docs/build.md) — toolchain, Gradle commands, and module packages.
 - [RVC conversion](rvc_convert/README.md) — checkpoint export to CPU ONNX or a calibrated Qualcomm `.rvcpack`.
 - [LLVC voice setup](docs/llvc.md) — import a voice, convert recordings, and use the system microphone.
 - [LLVC conversion and distillation](llvc_convert/README.md) — render teacher pairs, train and evaluate students, and export streaming ONNX.
 - [MeanVC2 voice setup](docs/meanvc2.md) — create and import voice profiles on-device.
+- [Virtual camera and avatars](docs/virtual-camera.md) — LSPosed hook, 2D/3D
+  avatar import, tracked rendering, and troubleshooting.
 
 Downloaded weights, datasets, generated model files, listening samples, debug
 builds, and logs are local outputs. Use the ignored `artifacts/` directory for

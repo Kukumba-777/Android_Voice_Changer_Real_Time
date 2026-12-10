@@ -1,10 +1,10 @@
 plugins {
-    alias(libs.plugins.avcrt.android.library)
-    alias(libs.plugins.avcrt.android.compose)
+    alias(libs.plugins.liminspace.android.library)
+    alias(libs.plugins.liminspace.android.compose)
 }
 
 android {
-    namespace = "dev.avcrt.core.ui"
+    namespace = "dev.liminspace.core.ui"
 }
 
 dependencies {

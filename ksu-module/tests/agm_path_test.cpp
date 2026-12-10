@@ -1,11 +1,11 @@
-#include "avcrt_agm_path.h"
+#include "liminspace_agm_path.h"
 
 #include <cassert>
 #include <cerrno>
 #include <initializer_list>
 
-using avcrt::agm::PathQuery;
-using avcrt::agm::SoftVolumeQuery;
+using liminspace::agm::PathQuery;
+using liminspace::agm::SoftVolumeQuery;
 
 int main() {
     const auto request = PathQuery::between(0x4100, 0x4200);

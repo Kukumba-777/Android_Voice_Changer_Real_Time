@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="presets_title">Пресеты</string>
+    <string name="presets_title">DSP-пресеты</string>
+    <string name="presets_back">Назад</string>
     <string name="presets_builtin_section">Встроенные</string>
     <string name="presets_custom_section">Пользовательские</string>
     <string name="presets_apply">Применить</string>
